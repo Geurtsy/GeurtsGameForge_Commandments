@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Commandments
 
-**Version:** 0.81.2
+**Version:** 0.81.3
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative package; publication and implementation evidence are separate
 **Audience:** AI agents only
@@ -100,6 +100,11 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Changelog
+
+### 0.81.3 — 29 November 2026
+
+- Pin Compatibility 0.6.1 with the reviewed Unity Version Control, Unity Pipeline and uGUI/TextMeshPro Editor repair profiles.
+- Record exact native package admission and zero diagnostics across all 115 assemblies of the isolated Windows Unity game snapshot.
 
 ### 0.81.2 — 29 November 2026
 
