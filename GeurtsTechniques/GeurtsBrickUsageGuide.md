@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.1
+**Version:** 1.17.2
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -26,8 +26,8 @@ The instruction-metadata patch cohort adds Unity-generated `AGENTS.md.meta` and 
 ## Compatibility
 
 **Catalogue ID:** `com.geurts.gameforge.compatibility`
-**Evidence version:** `0.5.0`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/9b0c046cf103596f59c31b01d475929a29e25237/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/9b0c046cf103596f59c31b01d475929a29e25237/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/9b0c046cf103596f59c31b01d475929a29e25237/README.md).
+**Evidence version:** `0.6.0`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/0d4b75a89795c2bd7e866d33bdcf0cc6088fe94f/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/0d4b75a89795c2bd7e866d33bdcf0cc6088fe94f/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/0d4b75a89795c2bd7e866d33bdcf0cc6088fe94f/README.md).
 
 - **Prerequisites:** Windows and Unity 6000.6.3f1 or newer; selected source must meet its owning profile. God and licensed vendor assemblies are not compile prerequisites.
 - **Entry points:** The pinned Compatibility owner task table and supported Compatibility tool; direct public APIs remain owned there.
@@ -47,9 +47,12 @@ The initial dependency-installation cohort passed 18 focused Unity cases, 21 hos
 
 The 0.4.1 optional Unity Pipeline 1.0.0-pre.1 profile guards the verifier declaration used only in Player builds. All 778 members are preserved with two intended changes and unchanged metadata; three malformed-context cases are refused. Original/prepared Player-branch response recipes pass, as do the actual Unity 6000.6.8f1 106-assembly default-diagnostic closure and existing menu assertions. These response recipes are not native Player builds or push/network acceptance. A separate custom native preparation helper launch was blocked by automatic review; no native Prepare parity pass is claimed. Historical 0.4.1 validation retains that scope. Its inventory was 26 profiles/309 reviewed file records. Other prior profile evidence retains its historical scope.
 
-The 0.4.2 exact Core Input System follow-up preserves the multiplier field and callbacks when rendering-debugger UI is stripped. Core 17.6.0 prepares as 17.6.3-geurts.1 from retained originals; native/host outputs match all 3107 members with unchanged metadata and three malformed-source controls refused. A real Unity 6000.6.3f1 Windows x64 Development/Mono/High-stripping build has zero warnings/errors; all 144 actual source-bearing assemblies qualify with default diagnostics and unchanged inputs. The current inventory is 26 profiles/310 reviewed file records. Native Steam/device, IL2CPP and untested scopes remain unverified; see [retained 0.4.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/9b0c046cf103596f59c31b01d475929a29e25237/Documentation~/Validation.0.4.2.json).
+The 0.4.2 exact Core Input System follow-up preserves the multiplier field and callbacks when rendering-debugger UI is stripped. Core 17.6.0 prepares as 17.6.3-geurts.1 from retained originals; native/host outputs match all 3107 members with unchanged metadata and three malformed-source controls refused. A real Unity 6000.6.3f1 Windows x64 Development/Mono/High-stripping build has zero warnings/errors; all 144 actual source-bearing assemblies qualify with default diagnostics and unchanged inputs. The current inventory is 26 profiles/310 reviewed file records. Native Steam/device, IL2CPP and untested scopes remain unverified; see [retained 0.4.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/0d4b75a89795c2bd7e866d33bdcf0cc6088fe94f/Documentation~/Validation.0.4.2.json).
 
-The 0.5.0 host qualifier uses bounded independent private compilers (default up to four and half the logical CPUs; `--workers 1` retains serial operation). Shared inputs receive one invocation-local observation and every unique path is revalidated after compilation. All native assemblies, source/reference/analyzer inputs, default diagnostic severity, warning4/warnings-as-errors, timeouts and failure reports remain required. A matched Windows Unity 6000.6.8f1 107-assembly/6317-input comparison passed with identical compiler arguments and zero diagnostics: 314.12s versus 106.73s. This single nonconcurrent sample is subject to host load/filesystem warmth. No result caching or source/profile changes are introduced; native C# differs only in the package version literal. See [current performance evidence](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/9b0c046cf103596f59c31b01d475929a29e25237/Documentation~/Validation/CompilerPerformance/SpeedComparison.json).
+The 0.5.0 host qualifier uses bounded independent private compilers (default up to four and half the logical CPUs; `--workers 1` retains serial operation). Shared inputs receive one invocation-local observation and every unique path is revalidated after compilation. All native assemblies, source/reference/analyzer inputs, default diagnostic severity, warning4/warnings-as-errors, timeouts and failure reports remain required. A matched Windows Unity 6000.6.8f1 107-assembly/6317-input comparison passed with identical compiler arguments and zero diagnostics: 314.12s versus 106.73s. This single nonconcurrent sample is subject to host load/filesystem warmth. No result caching or source/profile changes are introduced; native C# differs only in the package version literal. See [current performance evidence](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/0d4b75a89795c2bd7e866d33bdcf0cc6088fe94f/Documentation~/Validation/CompilerPerformance/SpeedComparison.json).
+
+Compatibility 0.6.0 verifies exact Unity 6000.6.10f1 native admission, reference settings and automatic local Input System upgrade to 1.20.3-geurts.1. The independent Windows fixture passed a cold rebuild and strict default-diagnostic compilation of six source-bearing assemblies. It does not qualify a whole game, a Windows player or native services. See [owner validation](https://github.com/Geurtsy/com.geurts.gameforge.compatibility/blob/0d4b75a89795c2bd7e866d33bdcf0cc6088fe94f/Documentation~/Validation.json).
+
 
 ## BigBang
 
