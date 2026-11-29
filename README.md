@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Commandments
 
-**Version:** 0.81.31
+**Version:** 0.81.32
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative package; publication and implementation evidence are separate
 **Audience:** AI agents only
@@ -101,7 +101,11 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Changelog
 
-### 0.81.26 â€” 29 November 2026
+### 0.81.32 — 29 November 2026
+
+- Pin God 0.48.4 and link the dashboard dependency notice benchmark and Unity checks.
+
+### 0.81.31 — 29 November 2026
 
 - Pin Multiplayer 0.6.2 and link the calibrated RTT profiler and protocol verification.
 
