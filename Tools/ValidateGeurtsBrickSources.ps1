@@ -1,4 +1,4 @@
-# Version: 1.2.1
+# Version: 1.2.2
 <#
 .SYNOPSIS
 Checks committed Unity package metadata and released catalogue source declarations.
@@ -307,10 +307,15 @@ try {
                 $capabilities = (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + 'ForgeCapabilities.json'))) | ConvertFrom-Json
                 $entryIssues = @(Get-GeurtsBrickSourceIssues $brick $package $capabilities $catalogue) + @(Get-GeurtsMetadataIssues $sourceRoot $commit $pin.Prefix)
                 if (-not $entryIssues.Count) {
+                    # Operations can share a provider file. Reuse its pinned source text within this package.
+                    $operationSources = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
                     foreach ($operation in @($capabilities.operations)) {
                         $logicalPath = [System.IO.Path]::GetFullPath((Join-Path $sourceRoot ($pin.Prefix + $operation.source)))
                         if ($logicalPath.Length -ge 260) { throw "Operation source path is $($logicalPath.Length) characters (maximum 259): $logicalPath" }
-                        $code = Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + $operation.source))
+                        if (-not $operationSources.ContainsKey($operation.source)) {
+                            $operationSources.Add($operation.source, (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + $operation.source))))
+                        }
+                        $code = $operationSources[$operation.source]
                         if (-not $code.Contains([string]$operation.symbol)) { throw "Capability operation symbol is absent from its pinned source: $($operation.id)." }
                     }
                 }
