@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.23",
+  "packageVersion": "0.81.24",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -161,11 +161,11 @@
       "name": "Geurts Game Forge Settings System",
       "description": "Game settings with reviewed Unity provider setup, local preferences and player-added alternate controls. Stage/Apply/Cancel validates every collision pair; optional UI Foundations supplies stacked editable conflict dialogs.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.settings",
-      "version": "0.9.2",
+      "version": "0.9.3",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#ca961efcff895cd463e24b872723bfd7f258578b",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#32b520b19c3e8a0b62fd6044dbb7df9176642bf3",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -184,11 +184,11 @@
       "name": "Geurts Game Forge Scene Loading and Bootstrap",
       "description": "Additive scene destinations, retained bootstrap, readiness and transition presentation. Use for content replacement without unloading bootstrap; optional pool cooperation does not add a peer dependency.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading",
-      "version": "0.7.7",
+      "version": "0.7.8",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#5d18009927716047f43c8b0eb895172b903db1b1",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#002287e77472e2a003de26fe73246b093fa33efc",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T11:52:25Z"
+  "publishedUtc": "2026-11-29T12:08:45Z"
 }
