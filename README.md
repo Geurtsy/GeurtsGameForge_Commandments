@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Commandments
 
-**Version:** 0.81.5
+**Version:** 0.81.6
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative package; publication and implementation evidence are separate
 **Audience:** AI agents only
@@ -100,6 +100,11 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Changelog
+
+### 0.81.6 — 29 November 2026
+
+- Pin Compatibility 0.6.3. An automatic scan reuses its selected profiles and still rechecks native state before adoption.
+- Record the paired Editor timing and the zero-diagnostic Unity 6000.6.10f1 compiler closure.
 
 ### 0.81.5 — 29 November 2026
 
