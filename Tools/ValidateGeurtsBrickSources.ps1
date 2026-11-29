@@ -1,4 +1,4 @@
-# Version: 1.2.0
+# Version: 1.2.1
 <#
 .SYNOPSIS
 Checks committed Unity package metadata and released catalogue source declarations.
@@ -183,6 +183,28 @@ function Get-GeurtsCapabilityIssues($Capabilities) {
     return $issues.ToArray()
 }
 
+function Get-GeurtsUnityMinimumIssues($Brick, $Package) {
+    $release = [regex]::Match([string]$Package.unityRelease, '\A([0-9]+)([abcfp])([0-9]+)\z')
+    $core = $null
+    $revision = 0
+    if ($Package.unity -isnot [string] -or $Package.unity -cnotmatch '\A[0-9]+\.[0-9]+\z' -or
+        $Package.unityRelease -isnot [string] -or -not $release.Success -or
+        -not [version]::TryParse(($Package.unity + '.' + $release.Groups[1].Value), [ref]$core) -or
+        -not [int]::TryParse($release.Groups[3].Value, [ref]$revision)) {
+        return 'package.json must declare a valid Unity minimum using unity and unityRelease.'
+    }
+
+    if ($Brick.minimumUnity -isnot [string] -or $Brick.minimumUnity -cne $Package.unity) {
+        "Catalogue minimumUnity '$($Brick.minimumUnity)' must match package.json unity '$($Package.unity)'."
+    }
+
+    $floor = [version]'6000.6.3'
+    $channel = $release.Groups[2].Value
+    if ($core -lt $floor -or ($core -eq $floor -and ($channel -cin @('a', 'b', 'c') -or ($channel -ceq 'f' -and $revision -lt 1)))) {
+        "package.json Unity minimum '$($Package.unity).$($Package.unityRelease)' is below the shared floor 6000.6.3f1."
+    }
+}
+
 function Get-GeurtsBrickSourceIssues($Brick, $Package, $Capabilities, $Catalogue) {
     $issues = New-Object 'System.Collections.Generic.List[string]'
     foreach ($issue in @(Get-GeurtsCapabilityIssues $Capabilities)) { $issues.Add($issue) }
@@ -190,6 +212,8 @@ function Get-GeurtsBrickSourceIssues($Brick, $Package, $Capabilities, $Catalogue
     if ([string]$Package.version -cne [string]$Brick.version) { $issues.Add('package.json version differs from the catalogue.') }
     if ([string]$Capabilities.schemaVersion -cne '1.0.0' -or [string]$Capabilities.packageId -cne [string]$Brick.id -or
         [string]$Capabilities.packageVersion -cne [string]$Brick.version) { $issues.Add('ForgeCapabilities.json schema, identity or version differs from the release.') }
+
+    foreach ($issue in @(Get-GeurtsUnityMinimumIssues $Brick $Package)) { $issues.Add($issue) }
 
     $required = @{}
     foreach ($property in $Package.dependencies.PSObject.Properties) {
