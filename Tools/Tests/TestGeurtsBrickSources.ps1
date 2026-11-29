@@ -1,4 +1,4 @@
-# Version: 1.2.1
+# Version: 1.2.2
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -168,9 +168,12 @@ try {
             $sample.brick.id = 'com.geurts.gameforge.god'; $sample.brick.version = '0.35.0'; $sample.brick.dependencies = @()
             $sample.package.name = $sample.brick.id; $sample.package.version = $sample.brick.version; $sample.package.dependencies = @{}
             $sample.capabilities.packageId = $sample.brick.id; $sample.capabilities.packageVersion = $sample.brick.version; $sample.capabilities.prerequisites = @()
-            $sample.capabilities.operations = @([pscustomobject]@{ id='inspect_sources'; description='Read-only fixture source rules.'; source='Editor/Provider.cs'; symbol='FixtureProvider'; confirmationRequired=$false })
+            $sample.capabilities.operations = @(
+                [pscustomobject]@{ id='inspect_sources'; description='Read-only fixture source rules.'; source='Editor/Provider.cs'; symbol='FixtureProvider'; confirmationRequired=$false }
+                [pscustomobject]@{ id='inspect_validation'; description='Read fixture validation results.'; source='Editor/Provider.cs'; symbol='EditorValidationProvider'; confirmationRequired=$false }
+            )
             New-Item -ItemType Directory -Path (Join-Path $packageRoot 'Editor') -Force | Out-Null
-            [System.IO.File]::WriteAllText((Join-Path $packageRoot 'Editor/Provider.cs'), 'internal static class FixtureProvider {}')
+            [System.IO.File]::WriteAllText((Join-Path $packageRoot 'Editor/Provider.cs'), 'internal static class FixtureProvider {} internal static class EditorValidationProvider {}')
         }
         Write-SourceFixture (Join-Path $packageRoot 'package.json') $sample.package
         Write-SourceFixture (Join-Path $packageRoot 'ForgeCapabilities.json') $sample.capabilities
@@ -293,15 +296,16 @@ try {
     $metadataCode = $LASTEXITCODE
     $metadataResult = $output | ConvertFrom-Json
     Assert-Source ($metadataCode -eq 0 -and $metadataResult.checks[0].commit -ceq ($entries[1].source.Split('#')[1])) 'Standalone gate checks nested package contents, not its ignored repository parent'
-    [IO.File]::WriteAllText((Join-Path $metadataRoot 'Editor/Provider.cs'), 'Uncommitted source without the claimed provider must not be read.')
+    [IO.File]::WriteAllText((Join-Path $metadataRoot 'Editor/Provider.cs'), 'internal static class FixtureProvider {}')
     $beforeSource = $entries[0].source
     $root = $sourceRoots[0]
     Invoke-GeurtsGitRead $root @('add', '--', 'Editor/Provider.cs') | Out-Null
     Invoke-GeurtsGitRead $root @('-c','user.name=Forge Tests','-c','user.email=tests@example.invalid','commit','-qm','Missing declared symbol') | Out-Null
     $entries[0].source = $beforeSource -replace '#[a-f0-9]{40}$', ('#' + (Invoke-GeurtsGitRead $root @('rev-parse','HEAD')))
     Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
+    Invoke-GeurtsGitRead $root @('restore', ('--source=' + $beforeSource.Split('#')[1]), '--', 'Editor/Provider.cs') | Out-Null
     $check = Invoke-FixtureGate $sourceRoots
-    Assert-Source ($check.Code -ne 0 -and [bool]($check.Result.failures -match 'symbol is absent')) 'A missing pinned source symbol cannot pass using another commit'
+    Assert-Source ($check.Code -ne 0 -and [bool]($check.Result.failures -match 'symbol is absent.*inspect_validation')) 'Each operation checks its own pinned symbol when two operations share one source file'
     $entries[0].source = $beforeSource
     Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
     $check = Invoke-FixtureGate @($sourceRoots[0])
