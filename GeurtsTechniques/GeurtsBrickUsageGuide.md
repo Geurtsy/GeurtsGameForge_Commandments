@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.37
+**Version:** 1.17.38
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -337,8 +337,8 @@ Cloud saving stays off by default. Review both local/cloud copies and the explic
 ## Audio
 
 **Catalogue ID:** `com.geurts.gameforge.audio`
-**Evidence version:** `0.9.10`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/Documentation~/GameIntegration.md).
+**Evidence version:** `0.9.11`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/Documentation~/GameIntegration.md).
 
 - **Use:** Unity clip playback, authored sounds, categories/mixing and scoped playback ownership.
 - **Prerequisites:** God, both licensed libraries, authored sound/configuration and explicit bootstrap binding. Unity audio is the default; FMOD requires separately selected integration and licensed backend.
@@ -348,11 +348,13 @@ Cloud saving stays off by default. Review both local/cloud copies and the explic
 - **Verify:** Check the built-in backend's handle lifetime, completion/cancellation and cleanup. Run unattended tests silently; listening and actual device/native-backend acceptance are distinct.
 - **Limits:** No mandatory FMOD, global stop of unrelated voices, duplicate audio manager or claim that a source check proves audible quality.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/Tools~/Examples/GameIntegrationRecipe.cs) and [current verification](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/Documentation~/AIUsabilityValidation.json). Unity 6000.6.10f1 passed five focused Editor checks and the Windows x64 Mono probe using a silent clip. Compiler replay passed for 35 Editor and 18 player assemblies. Two warm validation cases recorded zero managed allocation events. Audible output, mixer tuning and FMOD were outside this run. [Previous release evidence](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/Documentation~/History/AIUsabilityValidation-0.9.9.json) retains its original scope.
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/Tools~/Examples/GameIntegrationRecipe.cs) and [current validation](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/Documentation~/AIUsabilityValidation.json). Unity 6000.6.10f1 passed 27 selected EditMode tests and nine Windows x64 Mono player checks, including the effect of listener enablement on spatial voice admission. Compiler replay found zero diagnostics in 35 Editor and 18 player assemblies.
 
-Valid shared sound checks reuse an empty result, and voice admission short-circuits at a reached limit. The [isolated Editor benchmark](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/Documentation~/Validation/VoiceAdmission/SoundValidationBenchmark.json) measured 85–91% less median validation time. Use [voice admission Help](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/Documentation~/RuntimeAPI.md#help-with-voice-admission) for the three limits and recovery.
+Built-in spatial readiness reads active listeners directly. Two warmed Editor samples of 1,024 checks with 16 discovered listener entries each recorded 1,024 managed allocation events on 0.9.10 and zero on 0.9.11. The six compared listener-state cases agreed. The [0.9.10 evidence](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/Documentation~/History/AIUsabilityValidation-0.9.10.json) retains the earlier admission results and sound validation measurements. The player used a silent clip. Audible output, mixer tuning and FMOD remain separate.
 
-[Historical 0.9.8 Editor UI results](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/625bdb661c5505465876b3e2caf4a305aa87b42e/Documentation~/History/AIUsabilityValidation-0.9.8.json) retain their original scope. Current player qualification covers the built-in backend, silent output and Mono. Consumer updates remain explicit.
+Valid shared sound checks reuse an empty result, and voice admission short-circuits at a reached limit. The [isolated Editor benchmark](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/Documentation~/Validation/VoiceAdmission/SoundValidationBenchmark.json) measured 85–91% less median validation time. Use [voice admission Help](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/Documentation~/RuntimeAPI.md#help-with-voice-admission) for the three limits and recovery.
+
+[Historical 0.9.8 Editor UI results](https://github.com/Geurtsy/com.geurts.gameforge.audio/blob/29cdbba8fb8670e4cfc077f6793dcbfa7c8006b2/Documentation~/History/AIUsabilityValidation-0.9.8.json) retain their original scope. Current player qualification covers the built-in backend, silent output and Mono. Consumer updates remain explicit.
 
 ## User Interface
 
