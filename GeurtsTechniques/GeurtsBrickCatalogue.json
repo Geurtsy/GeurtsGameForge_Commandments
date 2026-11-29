@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.37",
+  "packageVersion": "0.81.38",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -207,11 +207,11 @@
       "name": "Geurts Game Forge Save and Load",
       "description": "Local gameplay saves with optional reviewed Steam Cloud slot transfer. Use profiles, explicit participants and named slots; local saving works without Steam. Cloud is off by default and requires an explicit account/copy choice.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.saveload",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#55522fbcd41d6eeb53111a5930a8f8e57c7a3c18",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#29398aae6b1d0be8359656d099048d422256d3f6",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T15:24:45Z"
+  "publishedUtc": "2026-11-29T15:38:25Z"
 }
