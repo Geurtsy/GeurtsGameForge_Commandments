@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.46",
+  "packageVersion": "0.81.47",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -89,11 +89,11 @@
       "name": "Geurts Game Forge Multiplayer",
       "description": "FishNet Client-Host networking with built-in Steam transport, bounded general messages and an optional 2–8 player predicted co-op example with admission, spawning, controls and observations. Real Steam/device acceptance remains unverified.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer",
-      "version": "0.6.2",
+      "version": "0.6.3",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#4a2f6dea392c2fd297df5d819f7b6a887e0c6f6a",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.multiplayer.git#76c3b2f1701ddc9c5752061186fe81e9b5d83b94",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T17:41:58Z"
+  "publishedUtc": "2026-11-29T17:55:48Z"
 }
