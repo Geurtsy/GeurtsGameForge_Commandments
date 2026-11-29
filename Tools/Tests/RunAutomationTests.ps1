@@ -1,5 +1,5 @@
 # RunAutomationTests.ps1
-# Version: 0.74.0
+# Version: 0.74.1
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -11,6 +11,7 @@ $ErrorActionPreference = "Stop"
 $script:Passed = 0
 $script:Failed = 0
 $script:InvocationTimings = @{}
+$script:ScopedStaticValidation = [pscustomobject]@{ calls=0; seconds=0.0 }
 $script:SuiteClock = [Diagnostics.Stopwatch]::StartNew()
 $script:FailureMessages = New-Object System.Collections.Generic.List[string]
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
@@ -93,6 +94,16 @@ function Invoke-TestScript([string]$Path, [string[]]$Arguments) {
     if (-not $script:InvocationTimings.ContainsKey($name)) { $script:InvocationTimings[$name] = [pscustomobject]@{script=$name; calls=0; seconds=0.0} }
     $script:InvocationTimings[$name].calls++
     $script:InvocationTimings[$name].seconds += $clock.Elapsed.TotalSeconds
+    return [pscustomobject]@{ Code = $code; Output = ($output -join [Environment]::NewLine) }
+}
+
+# The trusted validator reads fixture data. Tests that execute fixture tools still use their own processes.
+function Invoke-StaticValidation([string]$FixtureRoot, [string]$Format = 'Text') {
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $output = @(& $validatorScript -RepositoryRoot $FixtureRoot -OutputFormat $Format *>&1)
+    $code = $LASTEXITCODE
+    $script:ScopedStaticValidation.calls++
+    $script:ScopedStaticValidation.seconds += $clock.Elapsed.TotalSeconds
     return [pscustomobject]@{ Code = $code; Output = ($output -join [Environment]::NewLine) }
 }
 
@@ -219,17 +230,22 @@ function New-TestProject([string]$Parent, [string]$Name) {
 }
 
 function New-StaticValidationFixture([string]$Parent, [string]$Name) {
-    $path = Join-Path $Parent $Name
+    $path = [IO.Path]::GetFullPath((Join-Path $Parent $Name))
+    if ($path.Length -ge 260) { throw "Static fixture path is $($path.Length) characters (maximum 259): $path" }
     New-Item -ItemType Directory -Path $path | Out-Null
     if (-not $script:StaticFixtureFiles) {
         $script:StaticFixtureFiles = @(& git -C $RepositoryRoot ls-files --cached)
         if ($LASTEXITCODE -ne 0) { throw 'Unable to enumerate the source fixture inventory.' }
     }
+    $fixturePrefix = $path + [IO.Path]::DirectorySeparatorChar
+    $directories = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($relative in $script:StaticFixtureFiles) {
-        $destination = Join-Path $path $relative
-        $parent = Split-Path -Parent $destination
-        if (-not (Test-Path -LiteralPath $parent -PathType Container)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
-        Copy-Item -LiteralPath (Join-Path $RepositoryRoot $relative) -Destination $destination -Force
+        $destination = [IO.Path]::GetFullPath([IO.Path]::Combine($path, $relative))
+        if (-not $destination.StartsWith($fixturePrefix, [StringComparison]::OrdinalIgnoreCase)) { throw "File path escapes the static fixture: $destination" }
+        if ($destination.Length -ge 260) { throw "Static fixture file is $($destination.Length) characters (maximum 259): $destination" }
+        $directory = [IO.Path]::GetDirectoryName($destination)
+        if ($directories.Add($directory)) { [void][IO.Directory]::CreateDirectory($directory) }
+        [IO.File]::Copy([IO.Path]::Combine($RepositoryRoot, $relative), $destination)
     }
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
@@ -404,7 +420,7 @@ try {
             Write-Utf8 -Path (Join-Path $inventoryFixture 'NotTracked.md') -Text "<!-- GEURTS-AUDIENCE: AI-READ -->`r`n**Version:** 1.0.0`r`n"
         }
         Write-Utf8 -Path $inventoryPath -Text ($inventory | ConvertTo-Json -Depth 6)
-        $inventoryRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $inventoryFixture)
+        $inventoryRun = Invoke-StaticValidation -FixtureRoot $inventoryFixture
         Assert-True ($inventoryRun.Code -ne 0 -and $inventoryRun.Output.Contains('[FAIL] Git-tracked package inventory')) "Registry rejects $inventoryCase against actual Git membership"
     }
 
@@ -1297,7 +1313,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
 
     # Static validation covers manifest/version integrity, source ownership, notification-only startup,
     # separated UI versions, the manual overwrite boundary, generic safeguards, and payload fidelity.
-    $staticJsonValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $RepositoryRoot, "-OutputFormat", "Json")
+    $staticJsonValidation = Invoke-StaticValidation -FixtureRoot $RepositoryRoot -Format Json
     $staticJsonObject = $null
     try { $staticJsonObject = $staticJsonValidation.Output | ConvertFrom-Json }
     catch { }
@@ -1327,7 +1343,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         }
         if ($steamChanged -ceq $steamOriginal) { throw ('Steam fixture did not mutate: ' + $steamMutation.Name) }
         Write-Utf8 -Path $steamPath -Text $steamChanged
-        $steamRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $steamFixture)
+        $steamRun = Invoke-StaticValidation -FixtureRoot $steamFixture
         Assert-True ($steamRun.Code -ne 0 -and $steamRun.Output.Contains('[FAIL] ' + $steamMutation.Check)) ('Steam validator rejects ' + $steamMutation.Name)
     }
     foreach ($steamCase in @('missing-file', 'missing-route', 'missing-validation-entry', 'fake-release')) {
@@ -1354,7 +1370,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
                 $steamCheck = 'Steam policy publication boundary'
             }
         }
-        $steamRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $steamFixture)
+        $steamRun = Invoke-StaticValidation -FixtureRoot $steamFixture
         Assert-True ($steamRun.Code -ne 0 -and $steamRun.Output.Contains('[FAIL] ' + $steamCheck)) ('Steam validator rejects ' + $steamCase)
     }
     foreach ($case in @(
@@ -1376,7 +1392,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         $text = [IO.File]::ReadAllText($path)
         Assert-True ($text.Contains($case.Old)) ('Current Update ' + $case.Name + ' fixture changes actual content')
         Write-Utf8 -Path $path -Text $text.Replace($case.Old, $case.New)
-        $run = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $fixture)
+        $run = Invoke-StaticValidation -FixtureRoot $fixture
         Assert-True ($run.Code -ne 0 -and $run.Output.Contains('[FAIL] ' + $case.Check)) ('Validator rejects current Update ' + $case.Name + ' regression')
     }
 
@@ -1421,7 +1437,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         $text = [IO.File]::ReadAllText($path)
         Assert-True ($text.Contains($case.Old)) ('Documentation ' + $case.Name + ' fixture changes actual content')
         Write-Utf8 -Path $path -Text $text.Replace($case.Old, $case.New)
-        $run = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $fixture)
+        $run = Invoke-StaticValidation -FixtureRoot $fixture
         Assert-True ($run.Code -ne 0 -and $run.Output.Contains('[FAIL] ' + $case.Check)) ('Validator rejects documentation ' + $case.Name + ' regression')
     }
     $licensedFixture = New-StaticValidationFixture -Parent $testRoot -Name 'static-doc-angels-tools'
@@ -1429,7 +1445,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $licensedCatalogue = [IO.File]::ReadAllText($licensedPath) | ConvertFrom-Json
     @($licensedCatalogue.bricks | Where-Object { $_.id -ceq 'com.geurts.gameforge.angels' })[0].requiredTools = @('Odin Inspector')
     Write-Utf8 -Path $licensedPath -Text ($licensedCatalogue | ConvertTo-Json -Depth 10)
-    $licensedRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $licensedFixture)
+    $licensedRun = Invoke-StaticValidation -FixtureRoot $licensedFixture
     Assert-True ($licensedRun.Code -ne 0 -and $licensedRun.Output.Contains('[FAIL] Dependent brick licensed tools')) 'Validator rejects missing Angels Quantum Console requirement'
 
     foreach ($aiCase in @('portable-route', 'planned-operations')) {
@@ -1459,7 +1475,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
             @($toolCatalogue.bricks | Where-Object { $_.id -ceq 'com.geurts.gameforge.god' })[0].requiredTools = @()
             Write-Utf8 -Path $toolCataloguePath -Text ($toolCatalogue | ConvertTo-Json -Depth 10)
         }
-        $toolRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $toolFixture)
+        $toolRun = Invoke-StaticValidation -FixtureRoot $toolFixture
         Assert-True ($toolRun.Code -ne 0 -and $toolRun.Output.Contains('[FAIL] Companion licensed tooling boundary')) "Validator rejects $toolCase without confusing God independence with licensed-tool requirements"
     }
 
@@ -1476,7 +1492,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         $text = [IO.File]::ReadAllText($path)
         Assert-True ($text.Contains($case.Old)) ('BigCrunch ' + $case.Name + ' fixture actually changes the declared contract')
         Write-Utf8 -Path $path -Text $text.Replace($case.Old, $case.New)
-        $run = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $fixture)
+        $run = Invoke-StaticValidation -FixtureRoot $fixture
         Assert-True ($run.Code -ne 0 -and $run.Output.Contains('[FAIL] BigCrunch removal boundary')) ('Validator rejects BigCrunch ' + $case.Name + ' regression')
     }
     foreach ($themeCase in @('missing-technique', 'missing-applicability', 'palette-drift', 'private-theme-fork', 'companion-dependency', 'unexplained-disabled-action')) {
@@ -1501,7 +1517,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
             else { $themeFixtureText = $themeFixtureText.Replace('Explain unavailable actions visibly with the actual reason and an actionable next step', 'Hide unavailable actions without explanation') }
             Write-Utf8 -Path $themeFixturePath -Text $themeFixtureText
         }
-        $themeRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $themeFixture)
+        $themeRun = Invoke-StaticValidation -FixtureRoot $themeFixture
         Assert-True ($themeRun.Code -ne 0 -and $themeRun.Output.Contains('[FAIL] ' + $expectedThemeFailure)) "Validator rejects Editor theme $themeCase regression"
     }
 
@@ -1543,7 +1559,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
             Assert-True ($appearanceFixtureText -cne $originalAppearanceText) "Appearance $appearanceCase fixture actually changes the declared policy"
             Write-Utf8 -Path $appearanceFixturePath -Text $appearanceFixtureText
         }
-        $appearanceRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $appearanceFixture)
+        $appearanceRun = Invoke-StaticValidation -FixtureRoot $appearanceFixture
         Assert-True ($appearanceRun.Code -ne 0 -and $appearanceRun.Output.Contains('[FAIL] ' + $expectedAppearanceFailure)) "Validator rejects Appearance $appearanceCase regression"
     }
 
@@ -1553,19 +1569,19 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $godEntry = @($godCatalogue.bricks | Where-Object { $_.id -ceq "com.geurts.gameforge.god" })[0]
     $godEntry.dependencies = @([pscustomobject]@{ id = "com.geurts.gameforge.documentation"; minimumVersion = "0.8.1" })
     Write-Utf8 -Path $godCataloguePath -Text ($godCatalogue | ConvertTo-Json -Depth 10)
-    $godDependencyRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $godDependencyFixture)
+    $godDependencyRun = Invoke-StaticValidation -FixtureRoot $godDependencyFixture
     Assert-True ($godDependencyRun.Code -ne 0 -and $godDependencyRun.Output.Contains('[FAIL] God-first optional Commandments Companion boundary')) "Validator rejects reintroducing Commandments Companion as a required God catalogue dependency"
 
     $godContentFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-god-content-confirmation"
     $godContentPath = Join-Path $godContentFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $godContentPath -Text ([System.IO.File]::ReadAllText($godContentPath).Replace('one cancel-default confirmation before archive acquisition, including on the first manual content installation', 'confirmation only after the first content installation'))
-    $godContentRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $godContentFixture)
+    $godContentRun = Invoke-StaticValidation -FixtureRoot $godContentFixture
     Assert-True ($godContentRun.Code -ne 0 -and $godContentRun.Output.Contains('[FAIL] God documentation content integration')) "Validator rejects exempting the first content installation from the companion confirmation"
 
     $godPackageFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-god-package-content-coupling"
     $godPackagePath = Join-Path $godPackageFixture "GeurtsTechniques/GeurtsBrickContract.md"
     Write-Utf8 -Path $godPackagePath -Text ([System.IO.File]::ReadAllText($godPackagePath).Replace('Manual Update All cannot replace content', 'Package Update All automatically replaces documentation content'))
-    $godPackageRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $godPackageFixture)
+    $godPackageRun = Invoke-StaticValidation -FixtureRoot $godPackageFixture
     Assert-True ($godPackageRun.Code -ne 0 -and $godPackageRun.Output.Contains('[FAIL] God documentation content integration')) "Validator rejects silently coupling package Update All to content replacement"
 
     foreach ($audienceCase in @('hidden-entry', 'missing-tag', 'unclosed-section')) {
@@ -1576,7 +1592,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         elseif ($audienceCase -eq 'missing-tag') { $audienceText = $audienceText.Replace('<!-- GEURTS-AUDIENCE: AI-READ -->', '') }
         else { $audienceText += "`n<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->`nHidden rules." }
         Write-Utf8 -Path $audiencePath -Text $audienceText
-        $audienceRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $audienceFixture)
+        $audienceRun = Invoke-StaticValidation -FixtureRoot $audienceFixture
         Assert-True ($audienceRun.Code -ne 0 -and $audienceRun.Output.Contains('[FAIL] Documentation audience tags')) "Validator rejects $audienceCase without hiding mandatory bootstrap rules"
     }
 
@@ -1603,7 +1619,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
             Assert-True ($namingFixtureText -cne $originalNamingFixtureText) "Naming $namingCase fixture changes its intended rule"
             Write-Utf8 -Path $namingFixturePath -Text $namingFixtureText
         }
-        $namingRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $namingFixture)
+        $namingRun = Invoke-StaticValidation -FixtureRoot $namingFixture
         Assert-True ($namingRun.Code -ne 0 -and $namingRun.Output.Contains('[FAIL] ' + $expectedNamingFailure)) "Validator rejects Naming $namingCase regression"
     }
 
@@ -1613,10 +1629,10 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $policyFixture = New-StaticValidationFixture -Parent $testRoot -Name "missing-version-policy"
     $policyPath = Join-Path $policyFixture "AGENTS.md"
     Write-Utf8 -Path $policyPath -Text ([System.IO.File]::ReadAllText($policyPath).Replace("Never publish changed content under the same version", "Version changes are optional"))
-    $policyRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $policyFixture)
+    $policyRun = Invoke-StaticValidation -FixtureRoot $policyFixture
     Assert-True ($policyRun.Code -ne 0 -and $policyRun.Output.Contains("Mandatory reading and version policy")) "Validator rejects removal of the mandatory version-bump rule"
 
-    $unityTargetRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $unityTargetFixture)
+    $unityTargetRun = Invoke-StaticValidation -FixtureRoot $unityTargetFixture
     Assert-True ($unityTargetRun.Code -ne 0 -and $unityTargetRun.Output.Contains("[FAIL] Unity 6000.6.3f1 minimum")) "Static validation rejects a conflicting Unity target in a package entry surface"
 
     $unityBaselineFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-unity-baseline-missing"
@@ -1625,7 +1641,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $withoutBaseline = [regex]::Replace($baselineOriginal, '(?ms)^## Unity 6000\.6\.3f1 Minimum Compatibility Baseline\s*.*?(?=^## |\z)', '')
     Assert-True ($withoutBaseline -cne $baselineOriginal -and $withoutBaseline -notmatch '(?m)^## Unity 6000\.6\.3f1 Minimum Compatibility Baseline') "Missing-baseline fixture removes the standalone Unity topic's final section"
     Write-Utf8 -Path $unityBaselineTechnique -Text $withoutBaseline
-    $unityBaselineRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $unityBaselineFixture)
+    $unityBaselineRun = Invoke-StaticValidation -FixtureRoot $unityBaselineFixture
     Assert-True ($unityBaselineRun.Code -ne 0 -and $unityBaselineRun.Output.Contains("[FAIL] Unity 6000.6.3f1 minimum")) "Static validation rejects target metadata without the technical compatibility baseline"
 
     $invalidUnityExamples = @(
@@ -1646,7 +1662,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         $exampleTechnique = Join-Path $exampleFixture "GeurtsTechniques/GeurtsTechnicalTechnique.md"
         $invalidFence = [Environment]::NewLine + '```csharp' + [Environment]::NewLine + $exampleCase.Code + [Environment]::NewLine + '```' + [Environment]::NewLine
         Write-Utf8 -Path $exampleTechnique -Text ([System.IO.File]::ReadAllText($exampleTechnique) + $invalidFence)
-        $exampleRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $exampleFixture)
+        $exampleRun = Invoke-StaticValidation -FixtureRoot $exampleFixture
         Assert-True ($exampleRun.Code -ne 0 -and $exampleRun.Output.Contains("[FAIL] Unity C# example patterns")) ("Static validation rejects unsupported current C# example: " + $exampleCase.Name)
     }
 
@@ -1655,7 +1671,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $fishNetRpcPath = Join-Path $fishNetRpcFixture 'GeurtsTechniques/GeurtsMultiplayerTechnique.md'
     $fishNetRpcFence = "`r`n" + '```csharp' + "`r`nusing FishNet.Object;`r`n[ServerRpc] public void RequestServerRpc() { }`r`n" + '```' + "`r`n"
     Write-Utf8 -Path $fishNetRpcPath -Text ([IO.File]::ReadAllText($fishNetRpcPath) + $fishNetRpcFence)
-    $fishNetRpcRun = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $fishNetRpcFixture)
+    $fishNetRpcRun = Invoke-StaticValidation -FixtureRoot $fishNetRpcFixture
     Assert-True ($fishNetRpcRun.Code -eq 0 -and $fishNetRpcRun.Output.Contains('[PASS] Unity C# example patterns')) 'Validator accepts explicitly namespaced FishNet ServerRpc without treating it as legacy Unity Netcode'
 
     # Each fixture reintroduces a different audited cross-document contradiction.
@@ -1709,7 +1725,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         $text = [IO.File]::ReadAllText($path)
         if (-not $text.Contains($case.Old)) { throw "Consistency fixture mutation did not match: $($case.Name)" }
         Write-Utf8 -Path $path -Text $text.Replace($case.Old, $case.New)
-        $run = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $fixture)
+        $run = Invoke-StaticValidation -FixtureRoot $fixture
         $expectedCheck = if ($case.Check) { $case.Check } else { 'Resolved documentation policy consistency' }
         Assert-True ($run.Code -ne 0 -and $run.Output.Contains('[FAIL] ' + $expectedCheck)) "Validator rejects audited contradiction: $($case.Name)"
     }
@@ -1718,26 +1734,26 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $optionalOdinTechnique = Join-Path $optionalOdinFixture "GeurtsTechniques/GeurtsAuthoringTechnique.md"
     $optionalOdinText = [System.IO.File]::ReadAllText($optionalOdinTechnique).Replace('Odin Inspector is required within the implementation scope defined by the Unity 6000.6.3f1 dependency baseline.', 'Odin Inspector is optional within the implementation scope defined by the Unity 6000.6.3f1 dependency baseline.')
     Write-Utf8 -Path $optionalOdinTechnique -Text $optionalOdinText
-    $optionalOdinRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $optionalOdinFixture)
+    $optionalOdinRun = Invoke-StaticValidation -FixtureRoot $optionalOdinFixture
     Assert-True ($optionalOdinRun.Code -ne 0 -and $optionalOdinRun.Output.Contains("[FAIL] Required technical dependencies and policies")) "Static validation rejects making Odin Inspector optional"
 
     $optionalQuantumFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-optional-quantum"
     $optionalQuantumTechnique = Join-Path $optionalQuantumFixture "GeurtsTechniques/GeurtsCommandsTechnique.md"
     $optionalQuantumText = [System.IO.File]::ReadAllText($optionalQuantumTechnique).Replace('Quantum Console remains a required licensed library', 'Quantum Console is an optional licensed library')
     Write-Utf8 -Path $optionalQuantumTechnique -Text $optionalQuantumText
-    $optionalQuantumRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $optionalQuantumFixture)
+    $optionalQuantumRun = Invoke-StaticValidation -FixtureRoot $optionalQuantumFixture
     Assert-True ($optionalQuantumRun.Code -ne 0 -and $optionalQuantumRun.Output.Contains("[FAIL] Required technical dependencies and policies")) "Static validation rejects making Quantum Console optional"
 
     $brickRouteFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-native-brick-route"
     $testingBoundaryFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-testing-boundary"
     $testingBoundaryPath = Join-Path $testingBoundaryFixture "GeurtsTechniques/GeurtsCommandsTechnique.md"
     Write-Utf8 -Path $testingBoundaryPath -Text ([System.IO.File]::ReadAllText($testingBoundaryPath).Replace('never bypasses host/server authority', 'bypasses host/server authority'))
-    $testingBoundaryRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $testingBoundaryFixture)
+    $testingBoundaryRun = Invoke-StaticValidation -FixtureRoot $testingBoundaryFixture
     Assert-True ($testingBoundaryRun.Code -ne 0 -and $testingBoundaryRun.Output.Contains("[FAIL] Required technical dependencies and policies")) "Static validation rejects weakening testing host/server authority"
     $brickRouteTemplatePath = Join-Path $brickRouteFixture "Tools/AIAgentInstructionTemplates/copilot-instructions.md"
     $weakenedBrickRoute = 'Read and follow `GeurtsGameForgeCommandments/AGENTS.md`; it routes to the installed documentation.'
     Write-Utf8 -Path $brickRouteTemplatePath -Text ([System.IO.File]::ReadAllText($brickRouteTemplatePath).Replace($expectedProjectRouteText, $weakenedBrickRoute))
-    $brickRouteValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $brickRouteFixture)
+    $brickRouteValidation = Invoke-StaticValidation -FixtureRoot $brickRouteFixture
     Assert-True ($brickRouteValidation.Code -ne 0 -and $brickRouteValidation.Output.Contains("Managed native routes")) "Static validation rejects a route that drops the all-project-work and AGENTS-selected source-of-truth instruction"
 
     foreach ($templateExpectation in $nativeTemplateExpectations) {
@@ -1745,14 +1761,14 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         $narrowRoutePath = Join-Path $narrowRouteFixture $templateExpectation.Path
         $narrowRouteText = [System.IO.File]::ReadAllText($narrowRoutePath).Replace("Before any Geurts Game Forge project work", "Before planning or modifying any Geurts Game Forge brick code")
         Write-Utf8 -Path $narrowRoutePath -Text $narrowRouteText
-        $narrowRouteRun = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $narrowRouteFixture)
+        $narrowRouteRun = Invoke-StaticValidation -FixtureRoot $narrowRouteFixture
         Assert-True ($narrowRouteRun.Code -ne 0 -and $narrowRouteRun.Output.Contains("[FAIL] Managed native routes")) "$($templateExpectation.Path) cannot regress to brick-code-only routing"
     }
 
     $templateHashFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-native-template-hash"
     $templateHashPath = Join-Path $templateHashFixture "Tools/AIAgentInstructionTemplates/copilot-instructions.md"
     Write-Utf8 -Path $templateHashPath -Text ([System.IO.File]::ReadAllText($templateHashPath).Replace('sha256="455cfab9a523049d2b084a26edce863013e04b71347f94b7d8e423b45da93e14"', 'sha256="03464c8bace065ddfe2f305dfedafafbb8a1099cb318c21dad185d46d22451eb"'))
-    $templateHashValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $templateHashFixture)
+    $templateHashValidation = Invoke-StaticValidation -FixtureRoot $templateHashFixture
     Assert-True ($templateHashValidation.Code -ne 0 -and $templateHashValidation.Output.Contains("Managed template integrity")) "Static validation rejects drift from the exact approved v1.4.0 managed-region hashes"
 
     foreach ($guideMutation in @("placeholder", "standalone")) {
@@ -1762,7 +1778,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
             Write-Utf8 -Path $guideTechniquePath -Text ([System.IO.File]::ReadAllText($guideTechniquePath).Replace('{{GEURTS_DOCUMENTATION_ENTRY_POINT}}', 'missing entry'))
         }
         else { Write-Utf8 -Path (Join-Path $guideFixture "AGENT.md") -Text "Deprecated entry" }
-        $guideValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $guideFixture)
+        $guideValidation = Invoke-StaticValidation -FixtureRoot $guideFixture
         Assert-True ($guideValidation.Code -ne 0 -and $guideValidation.Output.Contains("Codex guide template and retired routes")) "Static validation rejects Codex guide $guideMutation regression"
     }
 
@@ -1771,7 +1787,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $extraRouteContract = Get-Content -LiteralPath $extraRouteContractPath -Raw | ConvertFrom-Json
     $extraRouteContract.routeMappings += [pscustomobject]@{ template = "Tools/AIAgentInstructionTemplates/copilot-instructions.md"; target = ".cursor/rules/geurts.md" }
     Write-Utf8 -Path $extraRouteContractPath -Text ($extraRouteContract | ConvertTo-Json -Depth 10)
-    $extraRouteValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $extraRouteFixture)
+    $extraRouteValidation = Invoke-StaticValidation -FixtureRoot $extraRouteFixture
     Assert-True ($extraRouteValidation.Code -ne 0 -and $extraRouteValidation.Output.Contains("Documentation companion closed contract")) "Static validation rejects an added companion AI-route mapping"
 
     $docsRouteFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-docs-route"
@@ -1780,49 +1796,49 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $docsRouteContract.routeMappings[2].target = "Docs/GameDesign/geurts-game-design.instructions.md"
     $docsRouteContract.updateUi.confirmationTargets[3].path = "Docs/GameDesign/geurts-game-design.instructions.md"
     Write-Utf8 -Path $docsRouteContractPath -Text ($docsRouteContract | ConvertTo-Json -Depth 10)
-    $docsRouteValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $docsRouteFixture)
+    $docsRouteValidation = Invoke-StaticValidation -FixtureRoot $docsRouteFixture
     Assert-True ($docsRouteValidation.Code -ne 0 -and $docsRouteValidation.Output.Contains("Documentation companion closed contract")) "Static validation rejects a contract route or confirmation target under Docs/GameDesign"
 
     $forbiddenLifecycleFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-forbidden-lifecycle"
     $forbiddenLifecycleTechnique = Join-Path $forbiddenLifecycleFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $forbiddenLifecycleTechnique -Text ([System.IO.File]::ReadAllText($forbiddenLifecycleTechnique) + "`nThe companion provides a preview, backup, rollback journal, and migration path for Update, then requires a second confirmation.`n")
-    $forbiddenLifecycleValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $forbiddenLifecycleFixture)
+    $forbiddenLifecycleValidation = Invoke-StaticValidation -FixtureRoot $forbiddenLifecycleFixture
     Assert-True ($forbiddenLifecycleValidation.Code -ne 0 -and $forbiddenLifecycleValidation.Output.Contains("Companion minimal lifecycle exclusions")) "Static validation rejects affirmative preview, backup, rollback, journal, migration, and second-confirmation behavior"
 
     $secondConfirmationFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-second-confirmation"
     $secondConfirmationTechnique = Join-Path $secondConfirmationFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $secondConfirmationTechnique -Text ([System.IO.File]::ReadAllText($secondConfirmationTechnique) + "`nThe companion requires a second confirmation after archive validation.`n")
-    $secondConfirmationValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $secondConfirmationFixture)
+    $secondConfirmationValidation = Invoke-StaticValidation -FixtureRoot $secondConfirmationFixture
     Assert-True ($secondConfirmationValidation.Code -ne 0 -and $secondConfirmationValidation.Output.Contains("Companion minimal lifecycle exclusions")) "Static validation independently rejects a second Update confirmation"
 
     $startupMutationFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-startup-mutation"
     $startupMutationTechnique = Join-Path $startupMutationFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $startupMutationTechnique -Text ([System.IO.File]::ReadAllText($startupMutationTechnique) + "`nAt Unity open, the companion automatically downloads and replaces documentation.`n")
-    $startupMutationValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $startupMutationFixture)
+    $startupMutationValidation = Invoke-StaticValidation -FixtureRoot $startupMutationFixture
     Assert-True ($startupMutationValidation.Code -ne 0 -and $startupMutationValidation.Output.Contains("Companion offline startup")) "Static validation rejects automatic download or replacement during Unity open"
 
     $startupCheckFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-startup-check"
     $startupCheckTechnique = Join-Path $startupCheckFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $startupCheckTechnique -Text ([System.IO.File]::ReadAllText($startupCheckTechnique) + "`nAt Unity open, the companion automatically checks remote metadata.`n")
-    $startupCheckValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $startupCheckFixture)
+    $startupCheckValidation = Invoke-StaticValidation -FixtureRoot $startupCheckFixture
     Assert-True ($startupCheckValidation.Code -ne 0 -and $startupCheckValidation.Output.Contains("Companion offline startup")) "Static validation rejects a remote metadata check during Unity startup"
 
     $bootstrapFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-bootstrap"
     $bootstrapTechnique = Join-Path $bootstrapFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $bootstrapTechnique -Text ([System.IO.File]::ReadAllText($bootstrapTechnique) + "`nThe companion uses an external batch bootstrap to execute .bat setup scripts.`n")
-    $bootstrapValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $bootstrapFixture)
+    $bootstrapValidation = Invoke-StaticValidation -FixtureRoot $bootstrapFixture
     Assert-True ($bootstrapValidation.Code -ne 0 -and $bootstrapValidation.Output.Contains("Companion minimal lifecycle exclusions")) "Static validation rejects an external batch/bootstrap setup claim"
 
     $expandedDownloadedContractFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-expanded-downloaded-contract"
     $expandedDownloadedContractTechnique = Join-Path $expandedDownloadedContractFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $expandedDownloadedContractTechnique -Text ([System.IO.File]::ReadAllText($expandedDownloadedContractTechnique) + "`nThe downloaded contract may add a managed target after confirmation.`n")
-    $expandedDownloadedContractValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $expandedDownloadedContractFixture)
+    $expandedDownloadedContractValidation = Invoke-StaticValidation -FixtureRoot $expandedDownloadedContractFixture
     Assert-True ($expandedDownloadedContractValidation.Code -ne 0 -and $expandedDownloadedContractValidation.Output.Contains("Companion confirmation and complete update")) "Static validation rejects a downloaded contract that expands the pre-approved managed target set"
 
     $comparisonStateFailureFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-comparison-state-failure"
     $comparisonStateFailureTechnique = Join-Path $comparisonStateFailureFixture "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"
     Write-Utf8 -Path $comparisonStateFailureTechnique -Text ([System.IO.File]::ReadAllText($comparisonStateFailureTechnique) + "`nA comparison-state write failure reclassifies the content Update as failed and rolls back the replacement.`n")
-    $comparisonStateFailureValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $comparisonStateFailureFixture)
+    $comparisonStateFailureValidation = Invoke-StaticValidation -FixtureRoot $comparisonStateFailureFixture
     Assert-True ($comparisonStateFailureValidation.Code -ne 0 -and $comparisonStateFailureValidation.Output.Contains("Companion confirmation and complete update")) "Static validation rejects treating comparison-state persistence failure as failed or rolled-back managed content"
 
     $pluginCodeFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-companion-plugin-code"
@@ -1830,7 +1846,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     $standardsBoundaryFixture = New-StaticValidationFixture -Parent $testRoot -Name 'static-standards-only-boundary'
     $standardsBoundaryPath = Join-Path $standardsBoundaryFixture 'GeurtsTechniques/GeurtsStandardsOnlyTechnique.md'
     Write-Utf8 $standardsBoundaryPath ([IO.File]::ReadAllText($standardsBoundaryPath).Replace('No Geurts Unity packages are required by StandardsOnly.', 'StandardsOnly requires God.'))
-    $standardsBoundaryValidation = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $standardsBoundaryFixture)
+    $standardsBoundaryValidation = Invoke-StaticValidation -FixtureRoot $standardsBoundaryFixture
     Assert-True ($standardsBoundaryValidation.Code -ne 0 -and $standardsBoundaryValidation.Output -match '\[FAIL\] Standards-only applicability') 'Static validation rejects removal of the standalone package-dependency boundary'
     $pluginCodePath = Join-Path $pluginCodeFixture "Editor/DocumentationCompanion.cs"
     Write-Utf8 -Path $pluginCodePath -Text "internal static class DocumentationCompanionFixture { }`n"
@@ -1842,43 +1858,43 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
     }
     finally { $ErrorActionPreference = $previousPreference }
     if ($pluginCodeAddExitCode -ne 0) { throw "Unable to stage plugin-code fixture: $($pluginCodeAddOutput -join ' ')" }
-    $pluginCodeValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $pluginCodeFixture)
+    $pluginCodeValidation = Invoke-StaticValidation -FixtureRoot $pluginCodeFixture
     Assert-True ($pluginCodeValidation.Code -ne 0 -and $pluginCodeValidation.Output.Contains("No Unity companion implementation in documentation source")) "Static validation rejects tracked C# companion implementation in the documentation repository"
 
     $legacyLifecycleFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-old-lifecycle"
     $legacyLifecycleTechnique = Join-Path $legacyLifecycleFixture "GeurtsTechniques/GeurtsGameForgeIntelligenceTechnique.md"
     Write-Utf8 -Path $legacyLifecycleTechnique -Text ([System.IO.File]::ReadAllText($legacyLifecycleTechnique) + "`nGame Forge Intelligence performs exactly one routine remote documentation check per Unity project launch or open, then promotes the candidate atomically with combined rollback.`n")
-    $legacyLifecycleValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $legacyLifecycleFixture)
+    $legacyLifecycleValidation = Invoke-StaticValidation -FixtureRoot $legacyLifecycleFixture
     Assert-True ($legacyLifecycleValidation.Code -ne 0 -and $legacyLifecycleValidation.Output.Contains("Frozen GFI v2 discarded lifecycle exclusion")) "Static validation rejects reintroduced stateful launch-check, atomic-promotion, and rollback language in the frozen GFI v2 contract"
 
     $gddOverwriteFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-gdd-overwrite"
     $gddOverwriteTechnique = Join-Path $gddOverwriteFixture "GeurtsTechniques/GeurtsGameForgeIntelligenceTechnique.md"
     Write-Utf8 -Path $gddOverwriteTechnique -Text ([System.IO.File]::ReadAllText($gddOverwriteTechnique) + "`nGame Forge Intelligence may also delete and replace <ProjectRoot>/Docs/GameDesign during documentation Update.`n")
-    $gddOverwriteValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $gddOverwriteFixture)
+    $gddOverwriteValidation = Invoke-StaticValidation -FixtureRoot $gddOverwriteFixture
     Assert-True ($gddOverwriteValidation.Code -ne 0 -and $gddOverwriteValidation.Output.Contains("Frozen GFI v2 overwrite boundary")) "Static validation rejects any permission for the frozen GFI v2 contract to replace project-authored Docs/GameDesign"
 
     $pluginEmbeddingFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-plugin-embedding"
     $pluginEmbeddingTechnique = Join-Path $pluginEmbeddingFixture "GeurtsTechniques/GeurtsGameForgeIntelligenceTechnique.md"
     Write-Utf8 -Path $pluginEmbeddingTechnique -Text ([System.IO.File]::ReadAllText($pluginEmbeddingTechnique) + "`nThe plugin may embed Geurts documentation in <PluginPackageRoot>/Documentation~.`n")
-    $pluginEmbeddingValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $pluginEmbeddingFixture)
+    $pluginEmbeddingValidation = Invoke-StaticValidation -FixtureRoot $pluginEmbeddingFixture
     Assert-True ($pluginEmbeddingValidation.Code -ne 0 -and $pluginEmbeddingValidation.Output.Contains("Frozen GFI v2 source and compatibility boundary")) "Static validation rejects bundled Geurts documentation inside the frozen GFI plugin Documentation~ boundary"
 
     $versionConflationFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-version-conflation"
     $versionConflationTechnique = Join-Path $versionConflationFixture "GeurtsTechniques/GeurtsGameForgeIntelligenceTechnique.md"
     Write-Utf8 -Path $versionConflationTechnique -Text ([System.IO.File]::ReadAllText($versionConflationTechnique) + "`nThe UI may display the compatibility schema as the GameForgeIntelligence Plugin version.`n")
-    $versionConflationValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $versionConflationFixture)
+    $versionConflationValidation = Invoke-StaticValidation -FixtureRoot $versionConflationFixture
     Assert-True ($versionConflationValidation.Code -ne 0 -and $versionConflationValidation.Output.Contains("Frozen GFI v2 separated versions")) "Static validation rejects conflation of frozen GFI v2 schema, technique, documentation, and plugin versions"
 
     $historicalReceiptFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-historical-receipt"
     $historicalReceiptTechnique = Join-Path $historicalReceiptFixture "GeurtsTechniques/GeurtsGameForgeIntelligenceTechnique.md"
     Write-Utf8 -Path $historicalReceiptTechnique -Text ([System.IO.File]::ReadAllText($historicalReceiptTechnique) + "`nA historical receipt may continue to drive Installed Geurts Documentation and update comparison after deletion begins.`n")
-    $historicalReceiptValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $historicalReceiptFixture)
+    $historicalReceiptValidation = Invoke-StaticValidation -FixtureRoot $historicalReceiptFixture
     Assert-True ($historicalReceiptValidation.Code -ne 0 -and $historicalReceiptValidation.Output.Contains("Frozen GFI v2 receipt lifecycle")) "Static validation rejects historical-receipt fallback inside the frozen GFI v2 contract"
 
     $versionAvailabilityFixture = New-StaticValidationFixture -Parent $testRoot -Name "static-package-version-availability"
     $versionAvailabilityTechnique = Join-Path $versionAvailabilityFixture "GeurtsTechniques/GeurtsGameForgeIntelligenceTechnique.md"
     Write-Utf8 -Path $versionAvailabilityTechnique -Text ([System.IO.File]::ReadAllText($versionAvailabilityTechnique) + "`nPackage-version ordering determines whether an Update is available even when commit IDs match.`n")
-    $versionAvailabilityValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $versionAvailabilityFixture)
+    $versionAvailabilityValidation = Invoke-StaticValidation -FixtureRoot $versionAvailabilityFixture
     Assert-True ($versionAvailabilityValidation.Code -ne 0 -and $versionAvailabilityValidation.Output.Contains("Frozen GFI v2 receipt lifecycle")) "Static validation rejects package-version-based availability inside the frozen GFI v2 contract"
 
     foreach ($publicationCase in @('missing-workflow', 'write-permission', 'stale-current-version', 'pending-wrapper')) {
@@ -1896,7 +1912,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
             $file = Join-Path $fixture 'GeurtsTechniques/GeurtsUnityTechnique.md'
             Write-Utf8 $file ([IO.File]::ReadAllText($file) + "`r`nWrapper selection and real player/native acceptance remain pending the owning brick implementation.`r`n")
         }
-        $run = Invoke-TestScript -Path $validatorScript -Arguments @('-RepositoryRoot', $fixture)
+        $run = Invoke-StaticValidation -FixtureRoot $fixture
         $expected = if ($publicationCase -in @('missing-workflow', 'write-permission')) { 'Publication workflow' } else { 'Current guidance and history' }
         Assert-True ($run.Code -ne 0 -and $run.Output.Contains('[FAIL] ' + $expected)) ('Validator rejects ' + $publicationCase)
     }
@@ -1909,7 +1925,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         "The companion uses an external batch bootstrap to execute .bat setup scripts."
     ) -join "`n"
     Write-Utf8 -Path $supportingSurfaceReadme -Text ([System.IO.File]::ReadAllText($supportingSurfaceReadme) + "`n" + $supportingSurfaceContradictions + "`n")
-    $supportingSurfaceValidation = Invoke-TestScript -Path $validatorScript -Arguments @("-RepositoryRoot", $supportingSurfaceFixture)
+    $supportingSurfaceValidation = Invoke-StaticValidation -FixtureRoot $supportingSurfaceFixture
     Assert-True ($supportingSurfaceValidation.Code -ne 0 -and $supportingSurfaceValidation.Output.Contains("Companion offline startup") -and $supportingSurfaceValidation.Output.Contains("Companion confirmation and complete update") -and $supportingSurfaceValidation.Output.Contains("Companion minimal lifecycle exclusions")) "Static validation rejects startup mutation, expanded approval, and bootstrap contradictions in current supporting surfaces"
 }
 catch {
@@ -1936,6 +1952,7 @@ if ($OutputFormat -eq "Json") {
     [pscustomobject]@{
         elapsedSeconds = $script:SuiteClock.Elapsed.TotalSeconds
         subprocesses = @($script:InvocationTimings.Values | Sort-Object seconds -Descending)
+        scopedStaticValidation = $script:ScopedStaticValidation
         status = $(if ($script:Failed -eq 0) { "PASSED" } else { "FAILED" })
         passed = $script:Passed
         failed = $script:Failed
@@ -1944,6 +1961,7 @@ if ($OutputFormat -eq "Json") {
 }
 else {
     $script:InvocationTimings.Values | Sort-Object seconds -Descending | Format-Table -AutoSize | Out-Host
+    Write-Host "Scoped static validation: $($script:ScopedStaticValidation.calls) calls in $($script:ScopedStaticValidation.seconds) seconds"
     Write-Host "Automation elapsed seconds: $($script:SuiteClock.Elapsed.TotalSeconds)"
     Write-Host "Automation test summary: passed=$script:Passed failed=$script:Failed"
     if ($script:FailureMessages.Count -gt 0) { $script:FailureMessages | ForEach-Object { Write-Host " - $_" -ForegroundColor Red } }
