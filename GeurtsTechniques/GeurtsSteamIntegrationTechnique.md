@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Steam Integration Technique
 
-**Version:** 0.5.2
+**Version:** 0.5.3
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative technique
 **Required package path:** `GeurtsTechniques/GeurtsSteamIntegrationTechnique.md`
@@ -103,6 +103,6 @@ Keep four independent evidence dimensions with their exact tested versions, sour
 
 Unperformed checks remain unknown. Documentation/host tests, mocked providers and managed compilation never establish native initialization, overlay or distribution success. Use the existing shared statuses with explanations for missing, disabled, unconfigured, failed and unchecked Steam capability.
 
-Later brick acceptance must cover wrapper/God/vendor-absent BigBang compilation, missing/partial/incompatible imports, stale evidence and dispatch rechecks, offline local admission, installed-God preservation, provider absence/disable/failure, repeated Play and scene transitions, initialization failures/cleanup, callback ownership, supported Windows backends and stripped artifacts. Real native and distribution checks require their actual client/AppID/entitlement/graphics context. Record scripted, rendered and physical-input evidence separately under Unity and Automation rules.
+Later brick acceptance must cover wrapper/God/vendor-absent BigBang compilation, missing/partial/incompatible imports, stale evidence and dispatch rechecks, offline local admission, installed-God preservation, provider absence/disable/failure, repeated Play and scene transitions, initialization failures/cleanup, callback ownership, supported Windows backends and stripped artifacts. Real native and distribution checks require their actual client/AppID/entitlement/graphics context. Record the executed nonvisual checks and their limits under Unity and Automation rules.
 
 For documentation publication, validate AGENTS routing and registry membership, subject versions, audience visibility, semantic boundaries, the closed schema-3 content contract, exact published catalogue sources and the candidate archive. Keep local preparation evidence separate from native and distribution acceptance. Publish a higher immutable Commandments release only after the advertised owner releases and exact pins are verified. Preserve manual consumer adoption.

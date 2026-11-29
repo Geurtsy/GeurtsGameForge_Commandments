@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.28",
+  "packageVersion": "0.81.29",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
       "name": "Geurts Game Forge BigBang",
       "description": "Independent explicit Compatibility-first installer, then licensed foundations and God; lightweight idle/Play updates. BigCrunch separately reviews and confirms whole-Forge removal while retaining game content and third-party libraries.",
       "website": "https://github.com/Geurtsy/GeurtsGameForgeBigBang",
-      "version": "0.9.2",
+      "version": "0.9.3",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#d411efcd555416dc6281314f315ee8e7b682a38a",
+      "source": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#efb562954e5d02a3ebd8acee6969cfcb148d8a8f",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [],
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T13:04:12Z"
+  "publishedUtc": "2026-11-29T13:15:36Z"
 }
