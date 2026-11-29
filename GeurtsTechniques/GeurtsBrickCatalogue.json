@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.48",
+  "packageVersion": "0.81.49",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -138,11 +138,11 @@
       "name": "Geurts Game Forge Angels",
       "description": "Optional Editor tools for project organization, reviewed naming, sorting and game-design document import. Paid Codex/audio analysis requires explicit setup and consent; scans preserve completed work on cancellation.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.angels",
-      "version": "0.12.4",
+      "version": "0.12.5",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#eb1890650ddac3c5ff6592a88ede3bf600989556",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#1d4937b89fc9aa9a54a762d369b24b2de50568dc",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T18:28:55Z"
+  "publishedUtc": "2026-11-29T18:43:23Z"
 }
