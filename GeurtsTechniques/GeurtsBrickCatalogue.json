@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.42",
+  "packageVersion": "0.81.43",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -253,11 +253,11 @@
       "name": "Geurts Game Forge User Interface Foundations",
       "description": "UI Toolkit menus, typed actions, shared colours/fonts and optional Inspector-authored button, panel/frame and native scrollbar Sprite artwork. Includes editable stacked keybinding-conflict dialogs. New hosts use PanelRenderer; existing UIDocument setups remain supported.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface",
-      "version": "0.15.2",
+      "version": "0.15.3",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#194aaaccc08629ef4de4a85cb6f0802d2a66a042",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#85bdab1e152eb05cb7458c1ab9d871bc50572edf",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T16:34:28Z"
+  "publishedUtc": "2026-11-29T16:53:10Z"
 }
