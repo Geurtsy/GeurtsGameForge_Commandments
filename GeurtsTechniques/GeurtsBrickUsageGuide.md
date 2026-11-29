@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.9
+**Version:** 1.17.10
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -329,8 +329,8 @@ The [existing game integration recipe](https://github.com/Geurtsy/com.geurts.gam
 ## Object Pooling
 
 **Catalogue ID:** `com.geurts.gameforge.objectpooling`
-**Evidence version:** `0.8.6`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/34be4d225eacb1b88a5d13287ef6c0d3d29965ba/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/34be4d225eacb1b88a5d13287ef6c0d3d29965ba/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/34be4d225eacb1b88a5d13287ef6c0d3d29965ba/Documentation~/GameIntegration.md).
+**Evidence version:** `0.8.7`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/Documentation~/GameIntegration.md).
 
 - **Use:** Repeated prefab spawning with bounded growth, prewarming and generation-bound leases.
 - **Prerequisites:** God, both licensed libraries, inactive prefab, ObjectPoolObject definition and explicit capacities/reset/lifetime configuration. Resources lookup is optional.
@@ -340,9 +340,11 @@ The [existing game integration recipe](https://github.com/Geurtsy/com.geurts.gam
 - **Verify:** Check spawn/return/reuse, capacity rejection, reset and stale-lease refusal in the owning fixture.
 - **Limits:** Never Destroy pooled instances, use a GameObject reference as ownership proof or create another live pool service. Contact, particle/device and optional audio acceptance remain separate.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/34be4d225eacb1b88a5d13287ef6c0d3d29965ba/Tools~/Examples/GameIntegrationRecipe.cs) and [owner validation](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/34be4d225eacb1b88a5d13287ef6c0d3d29965ba/Documentation~/AIUsabilityValidation.json). Current source-bound default-diagnostic C# qualification passes with unchanged inputs; the owning release record states its functional scope and dependency limits. Visual acceptance for this cohort was explicitly user-waived, not passed. Consumer installation and updates remain separate explicit actions.
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/Tools~/Examples/GameIntegrationRecipe.cs) and [owner validation](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/Documentation~/AIUsabilityValidation.json). The current release passed 64 selected native Unity 6000.6.10f1 checks and a strict [35-assembly compiler replay](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/Documentation~/Validation/RuntimeActivation/CompilerReplay.json) with zero diagnostics. The [summary audit](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/Documentation~/Validation/RuntimeActivation/SummaryCoverage.json) covers every runtime script and the changed core test fixture. Consumer updates remain separate explicit actions.
 
-Editor UI performance: Search filters a cached definition inventory. Project changes and explicit creation refresh that inventory, and closing the view releases its references and listener. The [current owner evidence](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/34be4d225eacb1b88a5d13287ef6c0d3d29965ba/Documentation~/AIUsabilityValidation.json) records ten focused nonvisual cohort checks, zero measured allocations for 10,000 cached shared-summary reads and a complete 111-assembly compiler closure with zero default-policy diagnostics. Failed fixture attempts and the corrected checks are retained separately. Unchanged runtime/recipe behavior retains its original source-bound scope; no visual checks, player/native acceptance or consumer installation is claimed.
+Editor UI performance: Search filters a cached definition inventory. Project changes and explicit creation refresh that inventory, and closing the view releases its references and listener. The [historical Editor evidence](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/Documentation~/History/AIUsabilityValidation-0.8.6.json) records ten focused nonvisual cohort checks, zero measured allocations for 10,000 cached shared-summary reads and a complete 111-assembly compiler closure with zero default-policy diagnostics. Failed fixture attempts and the corrected checks are retained separately. The historical record retains the original tested source and scope.
+
+Runtime activation: Track active membership at slot transitions so the peak update does not scan pool capacity. The [1,024-slot preview benchmark](https://github.com/Geurtsy/com.geurts.gameforge.objectpooling/blob/84596c5047cf14494b9e21b19f8488033d9ef9be/Documentation~/Validation/RuntimeActivation/ActivationBenchmark.json) measured a median decrease from 29.850 to 2.366 microseconds per activation. The 32- and 256-slot medians also improved. The 4-slot median was slower. The benchmark measures only activation of the selected prewarmed prefab in the Editor.
 
 ## GitFlow
 
