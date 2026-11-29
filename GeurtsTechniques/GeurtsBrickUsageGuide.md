@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.36
+**Version:** 1.17.37
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -294,8 +294,8 @@ An explicit provider review scans the authored settings inventory once at most. 
 ## Scene Loading
 
 **Catalogue ID:** `com.geurts.gameforge.sceneloading`
-**Evidence version:** `0.7.8`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/Documentation~/GameIntegration.md).
+**Evidence version:** `0.7.9`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/Documentation~/GameIntegration.md).
 
 - **Use:** Additive destination transitions with retained bootstrap and owned content replacement.
 - **Prerequisites:** God, both licensed libraries and resolved Unity dependencies. Saved scene assets, explicit destination IDs and enabled Build Profile scenes are required.
@@ -305,9 +305,11 @@ An explicit provider review scans the authored settings inventory once at most. 
 - **Verify:** Confirm target content loads, prior authored content is replaced, bootstrap and caller-owned runtime scenes stay loaded, the caller explicitly releases its runtime scenes, invalid destinations preserve state and callbacks are removed.
 - **Limits:** No second loader or DontDestroyOnLoad. Request acceptance is not completion; no immediate retry loop or promised rollback.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/Tools~/Examples/GameIntegrationRecipe.cs) and [current validation](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/Documentation~/AIUsabilityValidation.json). Unity 6000.6.10f1 resolved Scene Loading 0.7.8 from Git. All 10 focused Editor tests and the real Windows x64 Mono probe passed. Compiler replay found zero diagnostics in 35 Editor and 18 player assemblies. The warm Editor [readiness scan](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/Documentation~/AIUsabilityValidation.json) recorded one managed allocation event per scan, including the 512-root scene. See [readiness Help](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/Documentation~/GettingStarted.md#help-with-scene-readiness) for ownership and load ordering.
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/Tools~/Examples/GameIntegrationRecipe.cs) and [current validation](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/Documentation~/AIUsabilityValidation.json). Unity 6000.6.10f1 resolved Scene Loading 0.7.9 from Git. All 82 selected EditMode tests and all six Windows x64 Mono runtime checks passed. Compiler replay found zero diagnostics in 35 Editor and 18 player assemblies.
 
-[Historical 0.7.7 evidence](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/002287e77472e2a003de26fe73246b093fa33efc/Documentation~/History/AIUsabilityValidation-0.7.7.json) retains its earlier scope. Consumer adoption remains explicit.
+Authoring validation reuses scene lookups and indexes enabled Build Profile paths once per check. Two warmed samples of eight build checks with 128 destinations each counted 34,232 managed allocation events on 0.7.8 and 28,152 on 0.7.9. The compared cases preserved each finding and its order. The [0.7.8 evidence](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/Documentation~/History/AIUsabilityValidation-0.7.8.json) retains the earlier readiness measurements. See [readiness Help](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/Documentation~/GettingStarted.md#help-with-scene-readiness) for ownership and load ordering.
+
+[Historical 0.7.7 evidence](https://github.com/Geurtsy/com.geurts.gameforge.sceneloading/blob/982f9b418ddeffbe5b4d258c7420d5a5cf950549/Documentation~/History/AIUsabilityValidation-0.7.7.json) retains its earlier scope. Consumer adoption remains explicit.
 
 ## Save and Load
 
