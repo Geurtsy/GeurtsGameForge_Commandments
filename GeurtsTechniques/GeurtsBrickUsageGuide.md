@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.41
+**Version:** 1.17.42
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -234,8 +234,8 @@ Confirmation focus maintenance: defer modal review until the requesting UI event
 ## Angels
 
 **Catalogue ID:** `com.geurts.gameforge.angels`
-**Evidence version:** `0.12.3`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/Documentation~/GameIntegration.md).
+**Evidence version:** `0.12.4`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/GameIntegration.md).
 
 - **Use:** Optional Editor project maintenance: folders, guides, Git, scoped asset organization and explicit design imports.
 - **Prerequisites:** God, both licensed libraries and compatible local Commandments. Codex naming/audio are separate optional account/tool integrations with explicit sharing and billing consent.
@@ -245,18 +245,20 @@ Confirmation focus maintenance: defer modal review until the requesting UI event
 - **Verify:** Check cancellation, stale source/guidance refusal, GUID/meta preservation and actual/partial outcomes; choose a fresh review for retry.
 - **Limits:** Source/meta checks stream full file hashes; assets above 64 MiB do not fail solely because of source size. Preview, prompt and optional audio-decoding limits remain owner-defined. No Execute All, automatic primary GDD choice or startup scan. Documentation maintenance gives no GDD access. Optional paid inference is never implied by installation.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/Tools~/Examples/GameIntegrationRecipe.cs) and [Angels 0.12.2 verification](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/Documentation~/History/AIUsabilityValidation-0.12.2.json). Unity 6000.6.10f1 resolved the Angels 0.12.2 candidate from Git. All 21 selected Editor tests passed, including portable guide preservation, reviewed moves and the integration recipe. The default-diagnostic compiler replay resolved 30 assemblies with zero diagnostics. Earlier native Windows picker tests retain their original scope in [historical validation](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/Documentation~/History/AIUsabilityValidation-0.12.1.json).
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Tools~/Examples/GameIntegrationRecipe.cs) and [Angels 0.12.2 verification](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/History/AIUsabilityValidation-0.12.2.json). Unity 6000.6.10f1 resolved the Angels 0.12.2 candidate from Git. All 21 selected Editor tests passed, including portable guide preservation, reviewed moves and the integration recipe. The default-diagnostic compiler replay resolved 30 assemblies with zero diagnostics. Earlier native Windows picker tests retain their original scope in [historical validation](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/History/AIUsabilityValidation-0.12.1.json).
 
 Angels 0.11.0 requires God 0.44.0 and uses that shared reader for setup, guides, Git payloads and naming context. Reviewed guidance and context identity include raw registry bytes; prompts include only metadata for the existing selected documents. Current selected-folder guide 1.2.0 and portable-root guide 1.2.0 route directly to AGENTS.md. Exact historical guide 1.1.0/root 1.0.0 bytes remain available for safe migration; consent boundaries are unchanged.
 
 Current selected-folder and portable-root guide installations route directly to Commandments/AGENTS.md. Exact known legacy payload migration, unowned-content preservation and current confirmation remain required; the earlier single-entry cohort passed 98 native owner regressions.
 
-Historical confirmation focus maintenance: defer modal review until the requesting UI event finishes and prevent duplicate queued work. Nine combined Angels/Diagnostics native checks passed in both Unity 6000.6.3f1 and 6000.6.8f1 with zero focus warnings and compiler diagnostics. [Owner evidence](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/Documentation~/Validation/ConfirmationFocus/summary.json) distinguishes fresh Editor checks from unchanged runtime/recipe acceptance reused at its original tested revision; physical input and new player acceptance are not claimed. Consumer updates remain explicit.
+Historical confirmation focus maintenance: defer modal review until the requesting UI event finishes and prevent duplicate queued work. Nine combined Angels/Diagnostics native checks passed in both Unity 6000.6.3f1 and 6000.6.8f1 with zero focus warnings and compiler diagnostics. [Owner evidence](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/Validation/ConfirmationFocus/summary.json) distinguishes fresh Editor checks from unchanged runtime/recipe acceptance reused at its original tested revision; physical input and new player acceptance are not claimed. Consumer updates remain explicit.
 
 
 Current root-onboarding evidence: Angels 0.12.1 accepts Agent technique 1.5.0 and portable template 1.2.0. Fifteen portable-guide native checks passed, including relocation, BOM/newline preservation, cancellation, concurrent changes and historical migration. God owns the root route within confirmed schema-4 content installation; optional selected-folder installation remains an Angels action. Unchanged organization-recipe evidence is explicitly retained at its original tested revision.
 
-Angels 0.12.3 resolves pending import paths once per planning pass and retains every source when duplicate destinations span the move batch limit. Twenty focused Unity 6000.6.10f1 Editor cases passed, including real deferred imports, cross-batch collisions and the organization recipe. The 31-assembly compiler replay reported zero diagnostics. [Import planning benchmark](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/Documentation~/Validation/ImportPathPlanning.json). [Current release evidence](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/cae18f7693575e91741e88514e5cf38c622b3943/Documentation~/AIUsabilityValidation.json).
+Angels 0.12.3 resolves pending import paths once per planning pass and retains every source when duplicate destinations span the move batch limit. Twenty focused Unity 6000.6.10f1 Editor cases passed, including real deferred imports, cross-batch collisions and the organization recipe. The 31-assembly compiler replay reported zero diagnostics. [Import planning benchmark](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/Validation/ImportPathPlanning.json). [Angels 0.12.3 evidence](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/History/AIUsabilityValidation-0.12.3.json).
+
+Angels 0.12.4 resolves candidate and exclusion GUIDs once per explicit current-assets scan. Ordinal review order, folder-boundary exclusions and live execution checks remain in place. Across each warmed sample of 16 scans over 48 files and 24 exclusions, allocation events fell from 37,024 to 11,552. Unity 6000.6.10f1 passed 19 selected EditMode tests and compiled 30 Editor assemblies with zero diagnostics. [Scan profile](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/Validation/CurrentAssetScan.json) [Current release evidence](https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/eb1890650ddac3c5ff6592a88ede3bf600989556/Documentation~/AIUsabilityValidation.json).
 
 ## Archangels
 
