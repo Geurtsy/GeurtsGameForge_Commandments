@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.31
+**Version:** 1.17.32
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -62,8 +62,8 @@ Compatibility 0.6.3 uses the same selected profiles throughout automatic discove
 ## BigBang
 
 **Catalogue ID:** `com.geurts.gameforge.bigbang`
-**Evidence version:** `0.9.3`
-**Source:** [package manifest](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/package.json), [capabilities](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/Documentation~/GameIntegration.md).
+**Evidence version:** `0.9.4`
+**Source:** [package manifest](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/f205953928fa2aa641acb6694c6eb09532b9a606/package.json), [capabilities](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/f205953928fa2aa641acb6694c6eb09532b9a606/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/f205953928fa2aa641acb6694c6eb09532b9a606/Documentation~/GameIntegration.md).
 
 - **Use:** Prepare a fresh Forge Unity project and hand off to God; use BigCrunch only for separately requested whole-Forge removal.
 - **Prerequisites:** Windows, supported Unity and Git. BigBang requires the independent Compatibility core and itself compiles without God, Odin Inspector or Quantum Console; installation/handoff requires licensed Odin Inspector, Quantum Console and verified Steamworks.NET.
@@ -77,7 +77,9 @@ BigBang 0.9 targets actual released God 0.44, requires Core 0.1 first and perfor
 
 The earlier combined cohort removed owning release/archive digest gates. Native tests and the complete combined156-assembly default-diagnostic qualification pass with zero diagnostics. God additionally fixes missing-metadata information-panel reload; Steam preserves account-pinned cloud contracts. Native Steam acceptance remains unverified; visual checks are not required.
 
-Unity 6000.6.10f1 resolved BigBang 0.9.3 from Git and passed 44 focused Editor checks with God, Odin Inspector, Quantum Console and Steamworks.NET absent. The [current record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/Documentation~/AIUsabilityValidation.json) includes the six-assembly compiler replay and the exact Git, compiler and functional release checks. The [0.9.2 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/Documentation~/History/AIUsabilityValidation-0.9.2.json) retains its prior scope.
+Unity 6000.6.10f1 resolved BigBang 0.9.3 from Git and passed 44 focused Editor checks with God, Odin Inspector, Quantum Console and Steamworks.NET absent. The [0.9.3 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/f205953928fa2aa641acb6694c6eb09532b9a606/Documentation~/History/AIUsabilityValidation-0.9.3.json) includes the six-assembly compiler replay and the exact Git, compiler and functional release checks. The [0.9.2 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/f205953928fa2aa641acb6694c6eb09532b9a606/Documentation~/History/AIUsabilityValidation-0.9.2.json) retains its prior scope.
+
+BigBang 0.9.4 shares one current assembly inventory during each prerequisite check and reuses participation evidence across required APIs. Ninety-five focused Unity 6000.6.10f1 Editor cases passed in the independent fixture, including release selection and duplicate assembly refusal. [Prerequisite allocation benchmark](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/f205953928fa2aa641acb6694c6eb09532b9a606/Documentation~/Validation/PrerequisiteAssemblyInventory.json). [Current release evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/f205953928fa2aa641acb6694c6eb09532b9a606/Documentation~/AIUsabilityValidation.json).
 
 ## Commandments Compatibility
 
