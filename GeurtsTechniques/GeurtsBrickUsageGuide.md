@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.35
+**Version:** 1.17.36
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -273,21 +273,23 @@ Angels 0.12.3 resolves pending import paths once per planning pass and retains e
 ## Settings
 
 **Catalogue ID:** `com.geurts.gameforge.settings`
-**Evidence version:** `0.9.3`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Documentation~/GameIntegration.md).
+**Evidence version:** `0.9.4`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/GameIntegration.md).
 
 - **Use:** Authored game settings, shared pending edits, local preferences and additional independent player controls per action.
 - **Prerequisites:** God and both licensed libraries; required Unity packages are in package.json. UI/Audio remain optional. UI Foundations 0.14.0 renders the new binding lists and conflict popups.
-- **Entry points:** Settings System > Your Settings > Automatic Unity settings setup; select PlayerInput/gameplay maps and Include gameplay rebinding, Review Automatic Setup, then Create and Connect All. Save the scene and connect the catalogue to Auto Settings Menu. The catalogue retains typed action references so dynamically registered input rows remain visible. Individual commit_setup and commit_automatic_setup retain reviewed/stale-input guards. See [authoring](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Documentation~/Authoring.md#automatic-unity-setup).
+- **Entry points:** Settings System > Your Settings > Automatic Unity settings setup; select PlayerInput/gameplay maps and Include gameplay rebinding, Review Automatic Setup, then Create and Connect All. Save the scene and connect the catalogue to Auto Settings Menu. The catalogue retains typed action references so dynamically registered input rows remain visible. Individual commit_setup and commit_automatic_setup retain reviewed/stale-input guards. See [authoring](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/Authoring.md#automatic-unity-setup).
 - **Example:** Keep Inventory's original I binding; add Tab, Q and 1 as additional controls. Each independently triggers Inventory. Capture stages edits; Cancel discards them. Apply validates all collisions and applies input-owned settings together, then saves. Reload preserves alternate binding identities and original authored assets.
-- **API:** SettingsInputProvider.EncodeAdditional/DecodeAdditional and ISettingsConflictCollection.ValidateAll; use the existing Stage/Capture/Apply service. See [mapping payload, ownership and limits](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Documentation~/StorageAndApi.md#help-player-control-mapping).
+- **API:** SettingsInputProvider.EncodeAdditional/DecodeAdditional and ISettingsConflictCollection.ValidateAll; use the existing Stage/Capture/Apply service. See [mapping payload, ownership and limits](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/StorageAndApi.md#help-player-control-mapping).
 - **Lifecycle/settings:** All views share one draft. Dispose registrations before the provider; existing player preferences and original authored assets are retained.
 - **Verify:** Inspect Conflicts, Outcomes, effective and persisted state; exercise capture/cancel, Apply and reload in isolation.
 - **Limits:** There is no preset slot count; existing structured-value/XML bounds remain. New alternates are simple controls; original composite/modifier fields remain supported. Physical input and rendered layout are unverified; no live game update is included.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Tools~/Examples/GameIntegrationRecipe.cs) and [current validation](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Documentation~/AIUsabilityValidation.json). Unity 6000.6.10f1 resolved Settings 0.9.3 from Git and passed all 59 selected Editor tests, including the owning recipe and optional URP 3D and 2D providers. Default-diagnostic compilation passed across 73 assemblies. The current snapshot check observed one provider availability read per row at 16, 128 and 512 rows. See [snapshot Help](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Documentation~/StorageAndApi.md#help-settings-snapshots). The [previous benchmark](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Documentation~/Validation/RuntimeSnapshot/SnapshotBenchmark.json) retains its original comparison and scope.
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Tools~/Examples/GameIntegrationRecipe.cs) and [current validation](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/AIUsabilityValidation.json). Unity 6000.6.10f1 resolved Settings 0.9.4 from Git and passed all 64 selected EditMode tests, including authored provider selection, the owning recipe and optional URP 3D and 2D providers. Default-diagnostic compilation passed across 73 assemblies. See [snapshot Help](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/StorageAndApi.md#help-settings-snapshots). The [previous benchmark](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/Validation/RuntimeSnapshot/SnapshotBenchmark.json) retains its original comparison and scope.
 
-[Historical 0.9.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/32b520b19c3e8a0b62fd6044dbb7df9176642bf3/Documentation~/History/AIUsabilityValidation-0.9.2.json) retains its earlier scope. Consumer adoption remains explicit.
+An explicit provider review scans the authored settings inventory once at most. In two warmed passes of 32 identities, allocation events fell from 4,782 to 187 per pass while preserving exact first matches and a missing-definition result. The [0.9.3 evidence](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/History/AIUsabilityValidation-0.9.3.json) retains the previous runtime snapshot measurements.
+
+[Historical 0.9.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.settings/blob/9aba090b7245412e8aa531bac9b9cd4f95e01eab/Documentation~/History/AIUsabilityValidation-0.9.2.json) retains its earlier scope. Consumer adoption remains explicit.
 
 ## Scene Loading
 
