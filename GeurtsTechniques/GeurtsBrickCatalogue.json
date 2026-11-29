@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.36",
+  "packageVersion": "0.81.37",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -27,11 +27,11 @@
       "name": "Geurts Game Forge Commandments Compatibility",
       "description": "Legacy Companion API adapter forwarding to God. For existing integrations only; offers no independent documentation viewer or updater.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.commandments",
-      "version": "0.16.2",
+      "version": "0.16.3",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#f4e6b5000883a38d67bd8e6277436981b90d5752",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#4b6af739d7494a55690d6e9d78d8ef9973e284f0",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [],
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T14:48:25Z"
+  "publishedUtc": "2026-11-29T15:24:45Z"
 }
