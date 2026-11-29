@@ -1,4 +1,4 @@
-# Version: 1.2.0
+# Version: 1.2.1
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -20,7 +20,7 @@ function Assert-SourceRejected([scriptblock]$Action, [string]$Name) {
     Assert-Source $rejected $Name
 }
 function New-Comparison {
-    return ('{"brick":{"id":"com.geurts.gameforge.example","version":"1.0.0","dependencies":[{"id":"com.geurts.gameforge.god","minimumVersion":"0.35.0"}]},"package":{"name":"com.geurts.gameforge.example","version":"1.0.0","dependencies":{"com.geurts.gameforge.god":"0.35.0","com.unity.modules.audio":"1.0.0"}},"capabilities":{"schemaVersion":"1.0.0","packageId":"com.geurts.gameforge.example","packageVersion":"1.0.0","maturity":"pre_release","features":[],"operations":[],"validation":{"unityVersion":"6000.6.3f1","scope":"Isolated source metadata tests only.","unverified":[]},"prerequisites":[{"id":"com.geurts.gameforge.god","kind":"package","required":true,"minimumVersion":"0.35.0","detail":"Exact required package minimum."}]},"catalogue":{"bricks":[{"id":"com.geurts.gameforge.god","version":"0.35.0","released":true}]}}' | ConvertFrom-Json)
+    return ('{"brick":{"id":"com.geurts.gameforge.example","version":"1.0.0","minimumUnity":"6000.6","dependencies":[{"id":"com.geurts.gameforge.god","minimumVersion":"0.35.0"}]},"package":{"name":"com.geurts.gameforge.example","version":"1.0.0","unity":"6000.6","unityRelease":"3f1","dependencies":{"com.geurts.gameforge.god":"0.35.0","com.unity.modules.audio":"1.0.0"}},"capabilities":{"schemaVersion":"1.0.0","packageId":"com.geurts.gameforge.example","packageVersion":"1.0.0","maturity":"pre_release","features":[],"operations":[],"validation":{"unityVersion":"6000.6.3f1","scope":"Isolated source metadata tests only.","unverified":[]},"prerequisites":[{"id":"com.geurts.gameforge.god","kind":"package","required":true,"minimumVersion":"0.35.0","detail":"Exact required package minimum."}]},"catalogue":{"bricks":[{"id":"com.geurts.gameforge.god","version":"0.35.0","released":true}]}}' | ConvertFrom-Json)
 }
 function Get-ComparisonIssues($Comparison) {
     return @(Get-GeurtsBrickSourceIssues $Comparison.brick $Comparison.package $Comparison.capabilities $Comparison.catalogue)
@@ -62,6 +62,31 @@ try {
     }
     $comparison = New-Comparison
     Assert-Source (@(Get-ComparisonIssues $comparison).Count -eq 0) 'Matching manifests pass; non-Forge Unity dependencies need no brick catalogue entries'
+    foreach ($supported in @('6000.6:3f1', '6000.6:3p1', '6000.6:10f1', '6000.10:0f1')) {
+        $comparison = New-Comparison
+        $series, $release = $supported.Split(':')
+        $comparison.package.unity = $comparison.brick.minimumUnity = $series
+        $comparison.package.unityRelease = $release
+        Assert-Source (@(Get-ComparisonIssues $comparison).Count -eq 0) "Declared Unity minimum $series.$release is eligible"
+    }
+    foreach ($unsupported in @('6000.5:20f1', '6000.6:2f12', '6000.6:3a9', '6000.6:3b99', '6000.6:3c2', '6000.6:3f0')) {
+        $comparison = New-Comparison
+        $series, $release = $unsupported.Split(':')
+        $comparison.package.unity = $comparison.brick.minimumUnity = $series
+        $comparison.package.unityRelease = $release
+        Assert-Source ((Get-ComparisonIssues $comparison) -match 'below the shared floor') "Below-floor Unity minimum $series.$release is rejected"
+    }
+    foreach ($invalidRelease in @($null, '', '6000.6.3f1', '3x2', '3f99999999999', 3)) {
+        $comparison = New-Comparison
+        $comparison.package.unityRelease = $invalidRelease
+        Assert-Source ((Get-ComparisonIssues $comparison) -match 'must declare a valid Unity minimum') "Invalid unityRelease '$invalidRelease' is rejected"
+    }
+    $comparison = New-Comparison
+    $comparison.package.PSObject.Properties.Remove('unity')
+    Assert-Source ((Get-ComparisonIssues $comparison) -match 'must declare a valid Unity minimum') 'Missing unity property is rejected'
+    $comparison = New-Comparison
+    $comparison.brick.minimumUnity = '6000.7'
+    Assert-Source ((Get-ComparisonIssues $comparison) -match 'minimumUnity.*must match') 'Catalogue Unity series must agree with the pinned package'
     foreach ($minimum in @('0.33.1', '0.34.0', '0.36.0')) {
         $comparison = New-Comparison
         $comparison.brick.dependencies[0].minimumVersion = $minimum
@@ -189,6 +214,26 @@ try {
     $check = Invoke-FixtureGate $sourceRoots
     Assert-Source ($check.Code -eq 0 -and $check.Result.status -ceq 'VALID' -and $check.Result.checks.Count -eq 2) 'CLI validates exact pinned commits including a nested package'
     Assert-Source ((Get-FileHash -LiteralPath $workingPackage).Hash -ceq $workingHash) 'CLI preserves uncommitted checkout files'
+    $nestedRoot = $sourceRoots[1]
+    $goodNestedSource = $entries[1].source
+    $goodNestedCommit = $goodNestedSource.Split('#')[1]
+    $nestedManifest = 'Packages~/Peer/package.json'
+    $sample = Invoke-GeurtsGitRead $nestedRoot @('show', ($goodNestedCommit + ':' + $nestedManifest)) | ConvertFrom-Json
+    $sample.unityRelease = '3b99'
+    Write-SourceFixture $workingPackage $sample
+    Invoke-GeurtsGitRead $nestedRoot @('add', '--', $nestedManifest) | Out-Null
+    Invoke-GeurtsGitRead $nestedRoot @('-c','user.name=Forge Tests','-c','user.email=tests@example.invalid','commit','-qm','Below-floor Unity package') | Out-Null
+    $badNestedCommit = Invoke-GeurtsGitRead $nestedRoot @('rev-parse', 'HEAD')
+    $entries[1].source = $goodNestedSource -replace '#[a-f0-9]{40}$', ('#' + $badNestedCommit)
+    Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
+    $sample.unityRelease = '3f1'
+    Write-SourceFixture $workingPackage $sample
+    $check = Invoke-FixtureGate $sourceRoots
+    Assert-Source ($check.Code -ne 0 -and [bool]($check.Result.failures -match '6000\.6\.3b99.*below the shared floor')) 'A valid worktree cannot mask a below-floor pinned package'
+    Invoke-GeurtsGitRead $nestedRoot @('reset', '--hard', $goodNestedCommit) | Out-Null
+    $entries[1].source = $goodNestedSource
+    Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
+
     # Missing committed metadata is the original immutable-package regression.
     # Cheap static inspection cannot prove the gate rejects it; exercise real Git commits.
     $metadataRoot = $sourceRoots[0]
