@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.12
+**Version:** 1.17.13
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -185,22 +185,26 @@ This update removes owning release/archive digest gates. Native tests and the co
 ## Diagnostics
 
 **Catalogue ID:** `com.geurts.gameforge.diagnostics`
-**Evidence version:** `0.11.8`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/d4c32a1a91f35c95a4f03ba97cdd335d9661ff22/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/d4c32a1a91f35c95a4f03ba97cdd335d9661ff22/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/d4c32a1a91f35c95a4f03ba97cdd335d9661ff22/Documentation~/GameIntegration.md).
+**Evidence version:** `0.11.9`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/GameIntegration.md).
 
 - **Use:** Optional logging, health/inspection, history, metrics and console tooling.
-- **Prerequisites:** God, runtime UIElements and separately licensed Odin Inspector/Quantum Console. The verified QC 2.6.7 baseline requires the explicit [owner compatibility repair](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/d4c32a1a91f35c95a4f03ba97cdd335d9661ff22/Documentation~/QuantumConsoleUnity66Compatibility.md). Runtime console implantation remains optional and separately confirmed.
+- **Prerequisites:** God, runtime UIElements and separately licensed Odin Inspector/Quantum Console. The verified QC 2.6.7 setup uses Compatibility 0.6.1 for the additional desktop assembly APIs alongside the explicit [owner compatibility repair](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/QuantumConsoleUnity66Compatibility.md). Runtime console implantation remains optional and separately confirmed.
 - **Entry points:** Use Diagnostics' Editor views; inspect_sources and install_console are declared operations. Extend health/inspection through the linked GameTargetDiagnostics recipe.
 - **Example:** Register one game-owned read-only health check and inspection callback; inspect failing then recovered target state, and dispose its registration. Install a console only if requested.
 - **Lifecycle/settings:** God owns shared logging/session contracts; Diagnostics supplies capture. Ordinary uncaptured logs are no-ops; actual failures remain visible in owner status. Release only owned registrations. The open retained-bootstrap console stays above later-created and persistent game screen UI; closing it restores temporary priorities.
 - **Verify:** Exercise failure, recovery and teardown independently of capture; console input/presentation needs its own acceptance.
 - **Limits:** No parallel command UI or logging framework. Command filters do not confer gameplay or host/server authority.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/d4c32a1a91f35c95a4f03ba97cdd335d9661ff22/Tools~/Examples/GameIntegrationRecipe.cs) and [owner validation](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/d4c32a1a91f35c95a4f03ba97cdd335d9661ff22/Documentation~/AIUsabilityValidation.json). Reused earlier owner evidence covers the recipe, graphics Play Mode and rendered Windows Mono release/development plus stripped IL2CPP acceptance, including independent native PanelRenderer and legacy UIDocument surfaces, pointer priority and close restoration. It distinguishes the Geurts-maintained QC repair and final incremental builds from unmodified stock QC, warning-free cold IL2CPP builds, physical input and live-consumer acceptance.
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Tools~/Examples/GameIntegrationRecipe.cs) and [current verification](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/AIUsabilityValidation.json). Diagnostics 0.11.9 passed 48 selected native checks and [strict compiler replay](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/Validation/RuntimeHistory/CompilerReplay.json) of 35 resolved assemblies with zero diagnostics in Unity 6000.6.10f1. The [summary audit](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/Validation/RuntimeHistory/SummaryCoverage.json) covers all 30 Runtime C# files and the affected contract test fixture.
+
+Session history skips records newer than the requested page cursor. The [paired benchmark](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/Validation/RuntimeHistory/HistoryBenchmark.json) measured a 50–99% reduction in median read time for partial blocks in an isolated Editor fixture. The full-block timings showed no consistent change across comparisons. Use the owner's [history Help](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/GeurtsDiagnostics_SetupGuide.md#help) for page boundaries, grouping and loaded limits.
+
+[Historical foreground results](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/ConsoleForegroundReleaseValidation.json) retain their original recipe, player, compatibility and incremental build scope. Consumer updates remain explicit.
 
 The unlisted Diagnostics 0.11.6 candidate remains blocked by three real cold IL2CPP compiler warnings; visual waiver does not waive them. The 0.11.5 entry is a published identity, not cold-AOT zero-warning certification. Detailed compatibility findings remain in the Compatibility owner.
 
-Confirmation focus maintenance: defer modal review until the requesting UI event finishes and prevent duplicate queued work. Nine combined Angels/Diagnostics native checks passed in both Unity 6000.6.3f1 and 6000.6.8f1 with zero focus warnings and compiler diagnostics. [Owner evidence](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/d4c32a1a91f35c95a4f03ba97cdd335d9661ff22/Documentation~/Validation/ConfirmationFocus/summary.json) distinguishes fresh Editor checks from unchanged runtime/recipe acceptance reused at its original tested revision; physical input and new player acceptance are not claimed. Consumer updates remain explicit.
+Confirmation focus maintenance: defer modal review until the requesting UI event finishes and prevent duplicate queued work. Nine combined Angels/Diagnostics native checks passed in both Unity 6000.6.3f1 and 6000.6.8f1 with zero focus warnings and compiler diagnostics. [Historical confirmation evidence](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/5ecf54678120f8f181ff2d0c76af04d027ef6f35/Documentation~/Validation/ConfirmationFocus/summary.json) distinguishes fresh Editor checks from unchanged runtime/recipe acceptance reused at its original tested revision; physical input and new player acceptance are not claimed. Consumer updates remain explicit.
 
 ## Angels
 
