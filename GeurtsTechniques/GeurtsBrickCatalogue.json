@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.14",
+  "packageVersion": "0.81.15",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -161,11 +161,11 @@
       "name": "Geurts Game Forge Settings System",
       "description": "Game settings with reviewed Unity provider setup, local preferences and player-added alternate controls. Stage/Apply/Cancel validates every collision pair; optional UI Foundations supplies stacked editable conflict dialogs.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.settings",
-      "version": "0.9.1",
+      "version": "0.9.2",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#14c268b89391b2b64fff0b1c0a68237a71b01da2",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#ca961efcff895cd463e24b872723bfd7f258578b",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T09:26:02Z"
+  "publishedUtc": "2026-11-29T09:42:20Z"
 }
