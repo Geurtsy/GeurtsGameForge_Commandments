@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Commandments
 
-**Version:** 0.81.24
+**Version:** 0.81.25
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative package; publication and implementation evidence are separate
 **Audience:** AI agents only
@@ -100,6 +100,10 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Changelog
+
+### 0.81.25 — 29 November 2026
+
+- Pin Audio 0.9.10, User Interface 0.15.2, Object Pooling 0.8.8 and Automatic Git LFS 0.1.2 to their verified Git releases and update the owner validation links.
 
 ### 0.81.24 — 29 November 2026
 
