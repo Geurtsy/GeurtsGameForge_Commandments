@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.18",
+  "packageVersion": "0.81.19",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -66,11 +66,11 @@
       "name": "Geurts Game Forge Steam",
       "description": "Optional Windows x64 Steam platform provider and release preparation, separate from Multiplayer's required built-in Steam networking. Local development starts without native Steam. Native account, overlay and depot acceptance remain unverified.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.steam",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#ae1c6c75e46717f599be10332c324025763ba3d2",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#fd8edf27843afa6b7daa0c4c6828072b9fd7b840",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-11-29T10:42:57Z"
+  "publishedUtc": "2026-11-29T11:04:27Z"
 }

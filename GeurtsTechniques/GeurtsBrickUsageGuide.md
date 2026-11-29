@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.15
+**Version:** 1.17.16
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -147,8 +147,8 @@ God 0.48.2 documents the remaining runtime declarations and reuses reflected fie
 ## Steam
 
 **Catalogue ID:** `com.geurts.gameforge.steam`
-**Evidence version:** `0.6.1`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/ae1c6c75e46717f599be10332c324025763ba3d2/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/ae1c6c75e46717f599be10332c324025763ba3d2/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/ae1c6c75e46717f599be10332c324025763ba3d2/Documentation~/GameIntegration.md).
+**Evidence version:** `0.6.2`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/Documentation~/GameIntegration.md).
 
 - **Use:** Optional Windows x64 platform provider and Steam release preparation; distinguish wrapper readiness from native service readiness. Preserve this brick separately from Multiplayer's required built-in Steam networking; see the [Multiplayer owner](GeurtsMultiplayerTechnique.md#multiplayer-kit-and-built-in-steam-support).
 - **Prerequisites:** God, both licensed libraries, supported Steamworks.NET and its Windows plugin configuration. Native testing additionally needs an explicitly owned app context.
@@ -158,13 +158,15 @@ God 0.48.2 documents the remaining runtime declarations and reuses reflected fie
 - **Verify:** Verify review causes no write/native startup, stale review blocks save, and explicit save reads back correctly. Native status must be observed separately.
 - **Limits:** Real account, overlay, cloud/server and depot/customer-distribution acceptance remains separately unverified. A distribution draft is not deployment; no automatic Save and Load slot synchronization.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/ae1c6c75e46717f599be10332c324025763ba3d2/Tools~/Examples/GameIntegrationRecipe.cs) and [owner validation](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/ae1c6c75e46717f599be10332c324025763ba3d2/Documentation~/AIUsabilityValidation.json). Current source-bound default-diagnostic C# qualification passes with unchanged inputs; the owning release record states its functional scope and dependency limits. Visual acceptance for this cohort was explicitly user-waived, not passed. Consumer installation and updates remain separate explicit actions.
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/Tools~/Examples/GameIntegrationRecipe.cs) and [current verification](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/Documentation~/AIUsabilityValidation.json). Unity 6000.6.10f1 resolved the Steam candidate from Git. All 25 focused Edit Mode tests and three Play Mode lifecycle tests passed. One optional Diagnostics integration was skipped. The default-diagnostic compiler replay found zero diagnostics in 35 Editor assemblies, including the maintained Steamworks backend.
+
+The [callback-wait benchmark](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/Documentation~/AIUsabilityValidation.json) measured zero managed allocation events over 4,096 waiting ticks, down from 4,096 events with pending work in Steam 0.6.1. [Optional services Help](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/Documentation~/OptionalServices.md) covers deadline and uncertain-mutation behavior.
 
 Steam 0.4.0 requires God 0.43.0 for native sharing. It borrows a matching Multiplayer-owned context or reserves first and initializes its own driver. Borrower release preserves the native owner; withdrawal invalidates services and closes registered callbacks before shutdown. The AppID-free fixture exercises managed cooperation and reloads; actual native sharing, P2P, accounts/devices and overlay remain unverified.
 
 Steam 0.4.1 retains the backend for both exact official 2025.164.1 and reviewed maintained 2025.164.2-geurts.1 source versions. The maintained profile requires fresh central Windows x64 admission. Passive source/API checks and managed regressions do not certify native Steam account or session services.
 
-This update removes owning release/archive digest gates. Native tests and the complete combined156-assembly default-diagnostic qualification pass with zero diagnostics. God additionally fixes missing-metadata information-panel reload; Steam preserves account-pinned cloud contracts. Native Steam acceptance remains unverified; visual checks are not required.
+[Historical 0.6.1 evidence](https://github.com/Geurtsy/com.geurts.gameforge.steam/blob/fd8edf27843afa6b7daa0c4c6828072b9fd7b840/Documentation~/History/AIUsabilityValidation-0.6.1.json) retains the previous release's test and dependency scope. Native Steam acceptance and consumer updates remain separate.
 
 ## Multiplayer
 
