@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Forge initialization, bootstrap and project tools
 
-**Version:** 1.10.3
+**Version:** 1.10.4
 **Required package path:** `GeurtsTechniques/GeurtsForgeSetupTechnique.md`
 
 God is the required runtime/lifecycle foundation, with the [required independent Compatibility prerequisite core](GeurtsBrickContract.md#required-compatibility-prerequisite-core). BigBang is the independent Editor-only initializer; Diagnostics and Angels are optional peers. Compatible local Commandments are required before Forge Editor project mutations. They are readable independently of module enablement, update preferences, network connectivity or the compatibility adapter. They are not a runtime dependency and must not be polled in player loops.
@@ -50,7 +50,7 @@ The AGENTS-selected Naming Technique owns TYPE_Category_Description, registered 
 
 Enabling requires first-party ownership and explicit review of string/name/path lookups and external naming contracts, then one cancel-default confirmation describing the exact category, semantic choices, shared scope, future naming effects, retained GUIDs and limits. Codex renaming resolves an occupied destination with the optional final VersionNumber from Naming: first free `_0`, `_1`, `_2` and onward, with the original preserved. Check asset/meta/folder and pending-plan occupancy; preserve unpadded existing numbers across semantic/folder changes under the Naming rule, keep retries stable and never append nested numbers. Never overwrite existing assets. Reorganising alone reports collisions. Include naming guidance and saved rules in stale-consent validation. Missing/malformed/mismatched history or changed naming rules/guidance pauses for a new explicit review. Keep per-asset naming exclusions and actual completed/failed/pending results visible, independently of optional log capture. Automatic enablement leaves existing content and reimports unchanged. A separately confirmed current-assets scan may recursively rename or reorganise eligible first-party assets under Assets/_Project; renaming retains folders and reorganising retains filenames. Neither scan authorizes folder renaming or name-based reference rewriting.
 
-Validate real deferred rename-only and combined imports, default-off/cancelled enablement, compliant-name preservation, semantic ambiguity, protected content, collisions after normalization, exact GUID/meta and representative serialized references, lifecycle/disable/reload, naming-guidance drift, no-code controls and supported APIs. Record native visual/physical acceptance separately.
+Validate real deferred rename-only and combined imports, default-off/cancelled enablement, compliant-name preservation, semantic ambiguity, protected content, collisions after normalization, exact GUID/meta and representative serialized references, lifecycle/disable/reload, naming-guidance drift, no-code controls and supported APIs. Apply the Automation owner's nonvisual validation checks.
 
 ## Explicit current-assets scans and exclusions
 
@@ -58,7 +58,7 @@ Current-assets scans are deliberate actions, never startup catch-up. Review firs
 
 Provide editable Odin boxed lists for ignored folders and individual assets. Persist GUID identities so exclusions follow Unity moves and renames. Folder ignores include descendants with path-segment boundaries. Both automatic operations and both scans obey exclusions; changing exclusions invalidates automatic consent. Missing identities remain visibly retained.
 
-Each section has a large percentage progress bar and buttons for its own operation. Measure completed asset outcomes divided by the reviewed total, never elapsed time or guessed Codex request progress. Show the current file/stage and visible failures. Cancellation or operational failure leaves earlier changes and reports remaining work below 100 percent; no automatic paid retry occurs. Keep the last 64 outcomes visible. Validate independent rename-only/reorganise-only scans, more than 128 files, ignore identity/path boundaries, no startup scans, cancellation/late replies, collisions, byte/GUID preservation and native normal/narrow progress and actual Odin boxes.
+Each section has a large percentage progress bar and buttons for its own operation. Measure completed asset outcomes divided by the reviewed total, never elapsed time or guessed Codex request progress. Show the current file/stage and visible failures. Cancellation or operational failure leaves earlier changes and reports remaining work below 100 percent; no automatic paid retry occurs. Keep the last 64 outcomes visible. Validate independent rename-only/reorganise-only scans, more than 128 files, ignore identity/path boundaries, no startup scans, cancellation/late replies, collisions, byte/GUID preservation and measured progress and Odin authoring through nonvisual checks.
 
 ## Optional Codex-assisted import naming
 

@@ -1,5 +1,5 @@
 # ValidateGeurtsDocumentation.ps1
-# Version: 0.74.0
+# Version: 0.74.1
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -440,8 +440,10 @@ try {
     $steamPath = Join-Path $RepositoryRoot $steamRelative
     $steamText = if (Test-Path -LiteralPath $steamPath -PathType Leaf) { [IO.File]::ReadAllText($steamPath) } else { '' }
     $steamOwner = [regex]::Match($subjectSection.Value, '(?m)^\| Steam preparation, platform services and Windows release evidence \| `GeurtsTechniques/GeurtsSteamIntegrationTechnique\.md` \| (?<When>[^|]+) \|\r?$')
-    $steamRoutingValid = $steamOwner.Success -and $registrySet.Contains($steamRelative) -and
-        ($null -ne (Find-RegistryFile $steamRelative '0.5.2')) -and
+    $steamVersion = if ($steamText) { Get-DeclaredVersion -Path $steamPath } else { '' }
+    $steamVersionValid = $steamVersion -cmatch '^\d+\.\d+\.\d+$' -and
+        ($null -ne (Find-RegistryFile $steamRelative $steamVersion))
+    $steamRoutingValid = $steamOwner.Success -and $registrySet.Contains($steamRelative) -and $steamVersionValid -and
         $resolverBody.Contains('Technical; Unity; Steam Integration; Code;')
     foreach ($topic in @('Steamworks.NET', 'BigBang', 'platform-service', 'bootstrap/native', 'build/distribution')) {
         if (-not $steamOwner.Groups['When'].Value.Contains($topic)) { $steamRoutingValid = $false }
@@ -451,7 +453,7 @@ try {
     }
     Add-Check 'Steam manifest routing' $steamRoutingValid 'One Steam owner follows Unity, covers prerequisites/services/builds, and is referenced by the affected subject owners.'
 
-    $steamAudienceValid = $steamText -match '(?im)^\*\*Version:\*\*\s*0\.5\.2\s*$' -and $steamText.StartsWith('<!-- GEURTS-AUDIENCE: AI-READ -->')
+    $steamAudienceValid = $steamVersionValid -and $steamText.StartsWith('<!-- GEURTS-AUDIENCE: AI-READ -->')
     foreach ($mode in @('GameUse', 'ForgeDevelopment')) {
         try {
             $steamRead = Read-GeurtsAudienceDocument -RepositoryRoot $RepositoryRoot -Document $steamRelative -Mode $mode

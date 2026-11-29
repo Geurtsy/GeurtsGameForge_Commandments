@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.24
+**Version:** 1.17.25
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -62,8 +62,8 @@ Compatibility 0.6.3 uses the same selected profiles throughout automatic discove
 ## BigBang
 
 **Catalogue ID:** `com.geurts.gameforge.bigbang`
-**Evidence version:** `0.9.2`
-**Source:** [package manifest](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/d411efcd555416dc6281314f315ee8e7b682a38a/package.json), [capabilities](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/d411efcd555416dc6281314f315ee8e7b682a38a/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/d411efcd555416dc6281314f315ee8e7b682a38a/Documentation~/GameIntegration.md).
+**Evidence version:** `0.9.3`
+**Source:** [package manifest](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/package.json), [capabilities](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/Documentation~/GameIntegration.md).
 
 - **Use:** Prepare a fresh Forge Unity project and hand off to God; use BigCrunch only for separately requested whole-Forge removal.
 - **Prerequisites:** Windows, supported Unity and Git. BigBang requires the independent Compatibility core and itself compiles without God, Odin Inspector or Quantum Console; installation/handoff requires licensed Odin Inspector, Quantum Console and verified Steamworks.NET.
@@ -75,7 +75,9 @@ Compatibility 0.6.3 uses the same selected profiles throughout automatic discove
 
 BigBang 0.9 targets actual released God 0.44, requires Core 0.1 first and performs no heavy prerequisite inventory while idle or in Play. Final released-target/controller/admission/pump coverage passed 97 native cases; six actual C# assemblies and its literal example passed default diagnostic policy.
 
-This update removes owning release/archive digest gates. Native tests and the complete combined156-assembly default-diagnostic qualification pass with zero diagnostics. God additionally fixes missing-metadata information-panel reload; Steam preserves account-pinned cloud contracts. Native Steam acceptance remains unverified; visual checks are not required.
+The earlier combined cohort removed owning release/archive digest gates. Native tests and the complete combined156-assembly default-diagnostic qualification pass with zero diagnostics. God additionally fixes missing-metadata information-panel reload; Steam preserves account-pinned cloud contracts. Native Steam acceptance remains unverified; visual checks are not required.
+
+Unity 6000.6.10f1 resolved BigBang 0.9.3 from Git and passed 44 focused Editor checks with God, Odin Inspector, Quantum Console and Steamworks.NET absent. The [current record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/Documentation~/AIUsabilityValidation.json) includes the six-assembly compiler replay and the exact Git, compiler and functional release checks. The [0.9.2 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/efb562954e5d02a3ebd8acee6969cfcb148d8a8f/Documentation~/History/AIUsabilityValidation-0.9.2.json) retains its prior scope.
 
 ## Commandments Compatibility
 
