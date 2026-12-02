@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.51
+**Version:** 1.17.52
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -242,7 +242,7 @@ Session history skips records newer than the requested page cursor. The [paired 
 
 [Historical foreground results](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/ce371bbfe31523f4e1e2fdb7db9101acf1a9d792/Documentation~/ConsoleForegroundReleaseValidation.json) retain their original recipe, player, compatibility and incremental build scope. Consumer updates remain explicit.
 
-The unlisted Diagnostics 0.11.6 candidate remains blocked by three real cold IL2CPP compiler warnings; visual waiver does not waive them. The 0.11.5 entry is a published identity, not cold-AOT zero-warning certification. Detailed compatibility findings remain in the Compatibility owner.
+See [Diagnostics cold IL2CPP verification](#diagnostics-cold-il2cpp-verification) for the current candidate's Windows build status.
 
 Confirmation focus maintenance: defer modal review until the requesting UI event finishes and prevent duplicate queued work. Nine combined Angels/Diagnostics native checks passed in both Unity 6000.6.3f1 and 6000.6.8f1 with zero focus warnings and compiler diagnostics. [Historical confirmation evidence](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/ce371bbfe31523f4e1e2fdb7db9101acf1a9d792/Documentation~/Validation/ConfirmationFocus/summary.json) distinguishes fresh Editor checks from unchanged runtime/recipe acceptance reused at its original tested revision; physical input and new player acceptance are not claimed. Consumer updates remain explicit.
 
@@ -489,6 +489,10 @@ The adapter owner corrected its guides in published 0.16.0; its current pin and 
 
 The optional Audio FMOD integration is not a separate current catalogue brick. Its owning Audio guide governs explicit adoption; do not invent a catalogue entry or source. Source inspection does not refresh consumer packages or their local Commandments copies.
 
+
+### Diagnostics cold IL2CPP verification
+
+Diagnostics 0.11.11 remains unpublished. In Unity 6000.6.10f1, cold Windows x64 IL2CPP builds report the same three TextMesh Pro code-generation warnings in both optimization modes. Diagnostics 0.11.10 reproduced the warnings in the default mode. The candidate's size-optimized player matched all 256 formatter outputs. The zero-warning gate still applies. See [candidate and baseline evidence](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/07937aa2108edce80f5d5edfa805238ef7408de2/Documentation~/Validation/MetricFormatting.json) and [Unity issue UUM-145600](https://issuetracker.unity3d.com/issues/textmeshpro-warnings-are-thrown-after-building-ar-mobile-vr-and-mixed-reality-projects).
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Change Log

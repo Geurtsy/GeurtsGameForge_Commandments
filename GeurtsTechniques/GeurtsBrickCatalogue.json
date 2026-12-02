@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.55",
+  "packageVersion": "0.81.56",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-02T18:20:34Z"
+  "publishedUtc": "2026-12-02T18:49:35Z"
 }
