@@ -1,5 +1,5 @@
 # ValidateGeurtsDocumentation.ps1
-# Version: 0.74.2
+# Version: 0.74.3
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -941,7 +941,9 @@ try {
         $companionTechniqueText.Contains('Do not infer a compression ratio.') -and
         $companionTechniqueText.Contains('previously opted-in opening checks gain no new size request.') -and
         $companionTechniqueText.Contains('Source/version and size display authorize no content acquisition, replacement or new remote-check trigger.') -and
-        $companionTechniqueText.Contains('Add no preview action, second confirmation, schema-3 field or project receipt.')
+        $companionTechniqueText.Contains('the exact managed folder, three Copilot file replacements and the portable AGENTS.md managed block.') -and
+        $companionTechniqueText.Contains('A separately selected Codex guide installation retains its own confirmation.') -and
+        $companionTechniqueText.Contains('Add no preview action, second confirmation, new schema field or project receipt.')
     Add-Check 'Documentation pre-download size boundary' $documentationSizeValid 'Transfer and extracted-size evidence stays candidate-bound, accurately labelled and independent of acquisition authority; the implementation cites immutable owning release evidence without expanding schema or targets.'
 
     $forbiddenPluginPaths = @($trackedPaths | Where-Object { [System.IO.Path]::GetFileName($_) -ceq "package.json" -or [System.IO.Path]::GetExtension($_) -in @(".cs", ".asmdef", ".asmref") })

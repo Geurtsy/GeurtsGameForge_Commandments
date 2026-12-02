@@ -1,5 +1,5 @@
 # RunAutomationTests.ps1
-# Version: 0.74.2
+# Version: 0.74.3
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -1414,6 +1414,7 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         @{ Name = 'documentation-freshness'; Path = 'AGENTS.md'; Old = 'A local snapshot alone cannot prove it is latest.'; New = 'A local snapshot alone proves it is latest.'; Check = 'Documentation identity and freshness' },
         @{ Name = 'documentation-size-revision'; Path = 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md'; Old = 'Bind every available size and version to the exact documentation candidate revision and archive identity.'; New = 'Reuse any prior repository size for the current download.'; Check = 'Documentation pre-download size boundary' },
         @{ Name = 'documentation-size-authority'; Path = 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md'; Old = 'Source/version and size display authorize no content acquisition, replacement or new remote-check trigger.'; New = 'Displaying a size authorizes downloading the documentation.'; Check = 'Documentation pre-download size boundary' },
+        @{ Name = 'documentation-size-root-route'; Path = 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md'; Old = 'the exact managed folder, three Copilot file replacements and the portable AGENTS.md managed block.'; New = 'the managed folder and three Copilot files, with no portable root route.'; Check = 'Documentation pre-download size boundary' },
         @{ Name = 'documentation-size-progress'; Path = 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md'; Old = 'Received-byte progress is not a pre-download estimate.'; New = 'Received-byte progress supplies the pre-download estimate.'; Check = 'Documentation pre-download size boundary' },
         @{ Name = 'documentation-size-trigger'; Path = 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md'; Old = 'Only a user-invoked Check may issue one bounded header-only request for the exact candidate archive.'; New = 'God opening may issue archive size probes without a current Check action.'; Check = 'Documentation pre-download size boundary' },
         @{ Name = 'documentation-size-tree'; Path = 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md'; Old = 'require complete, non-truncated membership and verified documentation/package and archive boundaries before summing relevant blob sizes'; New = 'sum partial repository trees without checking package membership'; Check = 'Documentation pre-download size boundary' },
