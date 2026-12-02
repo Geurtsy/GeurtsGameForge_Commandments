@@ -103,7 +103,7 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 
 ### 0.81.55 — 3 December 2026
 
-- Pin God 0.48.12 for direct dashboard status reads.
+- Pin God 0.48.13 for direct dashboard status reads and documented package update and Commandments transport contracts.
 
 ### 0.81.54 — 3 December 2026
 
