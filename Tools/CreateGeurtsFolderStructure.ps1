@@ -1,5 +1,5 @@
 # CreateGeurtsFolderStructure.ps1
-# Version: 0.73.0
+# Version: 0.73.1
 [CmdletBinding()]
 param(
     [string]$ProjectRoot,
@@ -327,8 +327,8 @@ try {
         throw "The explanatory folder authority is missing beside the definition: '$techniquePath'."
     }
     $techniqueText = [System.IO.File]::ReadAllText($techniquePath)
-    if ($techniqueText -notmatch '(?im)^\*\*Version:\*\*\s*0\.17\.1\s*$' -or $techniqueText -notmatch '(?m)^\*\*Required package path:\*\* `GeurtsTechniques/GeurtsFolderStructureTechnique\.md`\s*$') {
-        throw "The explanatory folder authority does not declare the v0.17.1 stable path metadata."
+    if ($techniqueText -notmatch '(?im)^\*\*Version:\*\*\s*0\.17\.[12]\s*$' -or $techniqueText -notmatch '(?m)^\*\*Required package path:\*\* `GeurtsTechniques/GeurtsFolderStructureTechnique\.md`\s*$') {
+        throw "The explanatory folder authority does not declare the v0.17.1 or v0.17.2 stable path metadata."
     }
     $registryMatch = [regex]::Match($techniqueText, '(?ms)<!-- GEURTS-FOLDER-PATHS:BEGIN -->\s*```text\s*(?<Paths>.*?)\s*```\s*<!-- GEURTS-FOLDER-PATHS:END -->')
     if (-not $registryMatch.Success -or [regex]::Matches($techniqueText, 'GEURTS-FOLDER-PATHS:BEGIN').Count -ne 1 -or [regex]::Matches($techniqueText, 'GEURTS-FOLDER-PATHS:END').Count -ne 1) {
