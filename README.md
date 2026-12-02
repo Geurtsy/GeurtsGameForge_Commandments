@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Commandments
 
-**Version:** 0.81.55
+**Version:** 0.81.56
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative package; publication and implementation evidence are separate
 **Audience:** AI agents only
@@ -100,6 +100,12 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Changelog
+
+### 0.81.56 — 3 December 2026
+
+- Pin God 0.48.14 for reduced metadata decoding allocations.
+- Pin Angels 0.12.8 for structured filename validation and reduced allocations.
+- Record the Diagnostics cold IL2CPP gate and optimization-mode result.
 
 ### 0.81.55 — 3 December 2026
 
