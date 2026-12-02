@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Commandments Service and Companion Compatibility Technique
 
-**Version:** 4.0.0
+**Version:** 4.0.1
 **Contract schema:** 4.0.0
 **Status:** Draft normative technique
 **Audience:** AI agents only
@@ -31,7 +31,7 @@ The compact God card and standalone/embedded view show received archive bytes an
 
 ### Documentation identity and pre-download size
 
-**Implementation status:** Required owner display behavior; implementation and acceptance are pending. This guidance does not add a public God API, schema field or snapshot receipt. The [AI entry](../AGENTS.md#documentation-identity-and-freshness) owns documentation identity/freshness interpretation. Apply this display contract in God's card, standalone/embedded content views and other existing surfaces that offer this documentation download; installer/handoff surfaces reuse the owning content service and do not become a second updater.
+**Implementation status:** God 0.48.11 implements the candidate identity display and explicit size check. The Windows Unity 6000.6.10f1 acceptance verified exact-source metadata, conditional source-size fallback, and the separate confirmed Update. See the [metadata evidence](https://github.com/Geurtsy/com.geurts.gameforge.god/blob/80658c5099f7b2201e1171a51cabdbdf95785332/Documentation~/Validation/CommandmentsDownloadMetadata.json). This guidance does not add a public God API, schema field or snapshot receipt. The [AI entry](../AGENTS.md#documentation-identity-and-freshness) owns documentation identity/freshness interpretation. Apply this display contract in God's card, standalone/embedded content views and other existing surfaces that offer this documentation download; installer/handoff surfaces reuse the owning content service and do not become a second updater.
 
 Before archive acquisition, show the authoritative documentation repository, checked candidate revision and its AGENTS.md package version when verified, separately from the installed local snapshot and game/brick versions. Label publication as Released, Pending or Unknown from matching evidence. Cached values retain their source and observation time; unknown freshness is not Latest. A changed candidate invalidates its previous version and size display. Do not inspect managed targets during remote metadata checks or turn comparison-only last-successful-install state into an integrity receipt.
 

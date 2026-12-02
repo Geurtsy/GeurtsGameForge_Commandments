@@ -1,5 +1,5 @@
 # ValidateGeurtsDocumentation.ps1
-# Version: 0.74.1
+# Version: 0.74.2
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -811,7 +811,7 @@ try {
             }
         }
     }
-    Add-Check "Documentation companion closed contract" ($companionContractFailures.Count -eq 0) $(if ($companionContractFailures.Count) { $companionContractFailures -join "; " } else { "The current schema-3.0.0/package-v$packageVersion source contract fixes the official exact-commit archive, one managed directory, nineteen validation entries, one four-target confirmation, and three exact full-file route mappings." })
+    Add-Check "Documentation companion closed contract" ($companionContractFailures.Count -eq 0) $(if ($companionContractFailures.Count) { $companionContractFailures -join "; " } else { "The current schema-4.0.0/package-v$packageVersion contract selects the exact commit archive, managed directory, validation entries, four replacement targets and the preserved portable root route." })
 
     $gitOnlyFailures = New-Object System.Collections.Generic.List[string]
     $gitBrickCatalogue = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot "GeurtsTechniques/GeurtsBrickCatalogue.json")) | ConvertFrom-Json
@@ -827,9 +827,10 @@ try {
     Add-Check "Git-only brick delivery and downgrade boundary" ($gitOnlyFailures.Count -eq 0) $(if ($gitOnlyFailures.Count) { $gitOnlyFailures -join '; ' } else { 'Released bricks use immutable Git sources; remote-first delivery and downgrade/source preservation rules are present.' })
 
     $companionForwardCompatibilityValid = $companionTechniqueText -match '(?i)`packageVersion` is source-release metadata, not a companion compatibility gate' -and $companionTechniqueText -match '(?i)valid version and exactly match the AGENTS.md package version in the same archive' -and $companionTechniqueText -match '(?i)later package version alone must not require a companion release while schema 4\.0\.0 remains supported' -and $companionTechniqueText -match '(?i)`validationEntries` is the archive.?s closed current completeness list' -and $companionTechniqueText -match '(?i)schema-4\.0\.0 consumer may read a later list rather than pinning v0\.11\.0' -and $companionTechniqueText -match '(?i)every entry must be unique, safe, readable, and archive-root-relative before mutation' -and $companionTechniqueText -match '(?i)Validation entries grant no project-read or project-write authority'
-    Add-Check "Companion schema forward compatibility" $companionForwardCompatibilityValid "Schema 3.0.0 pins mutation paths, not documentation releases: packageVersion must match the same archive AGENTS.md, and later safe validation-entry lists remain consumable without a companion release."
+    Add-Check "Companion schema forward compatibility" $companionForwardCompatibilityValid "Schema 4.0.0 fixes the mutation paths and requires packageVersion to match the same archive AGENTS.md. Later safe validation-entry lists remain consumable."
 
-    $companionTechniqueRegistryRow = Find-RegistryFile 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md' '4.0.0'
+    $companionTechniqueVersion = if ($companionTechniqueText) { Get-DeclaredVersion $companionTechniquePath }
+    $companionTechniqueRegistryRow = Find-RegistryFile 'GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md' $companionTechniqueVersion
     $companionContractRegistryRow = Find-RegistryFile 'GeurtsTechniques/GeurtsCommandmentsCompanionContract.json' $packageVersion
     $companionOwnerRow = [regex]::Match($manifestText, '(?m)^\| God-owned Windows Unity Editor Commandments source, metadata check, confirmed replacement, project-boundary, and AI-routing lifecycle \| `GeurtsTechniques/GeurtsCommandmentsCompanionTechnique\.md` \| (?<When>[^|]+) \|\r?$')
     $companionContractOwnerRow = [regex]::Match($manifestText, '(?m)^\| Exact companion source, documentation destination, validation entries, confirmation targets, and template-to-route mappings \| `GeurtsTechniques/GeurtsCommandmentsCompanionContract\.json` \| (?<When>[^|]+) \|\r?$')
@@ -846,8 +847,8 @@ try {
         $companionTechniqueText.Contains('read local Commandments without any Unity package')
     Add-Check "Documentation companion architecture boundary" $companionArchitectureValid "The manifest selects the God-owned Editor service and passive compatibility adapter while authoritative readable content stays independent."
 
-    $brickContractText = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot "GeurtsTechniques/GeurtsBrickContract.md"))
-    $brickCatalogue = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot "GeurtsTechniques/GeurtsBrickCatalogue.json")) | ConvertFrom-Json
+    $brickContractText = $gitBrickContractText
+    $brickCatalogue = $gitBrickCatalogue
     $godEntries = @($brickCatalogue.bricks | Where-Object { $_.id -ceq "com.geurts.gameforge.god" })
     $godFirstValid = $godEntries.Count -eq 1 -and
         @($godEntries[0].dependencies | Where-Object { $_.id -ceq "com.geurts.gameforge.documentation" }).Count -eq 0 -and
@@ -914,7 +915,17 @@ try {
         $aiReadFirstText.Contains('Do not create a receipt or project file for this check.') -and
         $companionTechniqueText.Contains('unknown freshness is not Latest.')
     Add-Check 'Documentation identity and freshness' $documentationIdentityValid 'Entry identity is documentation-specific, source/revision-bound and local-only; publication and freshness cannot be inferred from a version or local snapshot.'
-    $documentationSizeValid = $companionTechniqueText.Contains('compressed transfer size for the actual archive bytes, and estimated installed/extracted disk size') -and
+    $metadataEvidence = [regex]::Match($companionTechniqueText,
+        '(?m)^\*\*Implementation status:\*\* God (?<Version>[0-9]+\.[0-9]+\.[0-9]+) implements the candidate identity display and explicit size check\.[^\r\n]*\[metadata evidence\]\(https://github\.com/Geurtsy/com\.geurts\.gameforge\.god/blob/(?<Commit>[a-f0-9]{40})/Documentation~/Validation/CommandmentsDownloadMetadata\.json\)\.[^\r\n]*\r?$')
+    $adoptionVersion = $null
+    $catalogueGodVersion = $null
+    $metadataEvidenceValid = $metadataEvidence.Success -and $godEntries.Count -eq 1 -and $godEntries[0].released -and
+        [Version]::TryParse($metadataEvidence.Groups['Version'].Value, [ref]$adoptionVersion) -and
+        [Version]::TryParse([string]$godEntries[0].version, [ref]$catalogueGodVersion) -and
+        $catalogueGodVersion -ge $adoptionVersion -and
+        ($catalogueGodVersion -gt $adoptionVersion -or
+            $godEntries[0].source -ceq ('https://github.com/Geurtsy/com.geurts.gameforge.god.git#' + $metadataEvidence.Groups['Commit'].Value))
+    $documentationSizeValid = $metadataEvidenceValid -and $companionTechniqueText.Contains('compressed transfer size for the actual archive bytes, and estimated installed/extracted disk size') -and
         $companionTechniqueText.Contains('Bind every available size and version to the exact documentation candidate revision and archive identity.') -and
         $companionTechniqueText.Contains('Label each value Exact, Estimated or Unknown according to its evidence') -and
         $companionTechniqueText.Contains('GitHub repository disk size is not a documentation download estimate.') -and
@@ -930,9 +941,8 @@ try {
         $companionTechniqueText.Contains('Do not infer a compression ratio.') -and
         $companionTechniqueText.Contains('previously opted-in opening checks gain no new size request.') -and
         $companionTechniqueText.Contains('Source/version and size display authorize no content acquisition, replacement or new remote-check trigger.') -and
-        $companionTechniqueText.Contains('Add no preview action, second confirmation, schema-3 field or project receipt.') -and
-        $companionTechniqueText.Contains('Required owner display behavior; implementation and acceptance are pending.')
-    Add-Check 'Documentation pre-download size boundary' $documentationSizeValid 'Transfer and extracted-size evidence stays candidate-bound, accurately labelled and independent of acquisition authority; owner implementation remains pending without schema or target expansion.'
+        $companionTechniqueText.Contains('Add no preview action, second confirmation, schema-3 field or project receipt.')
+    Add-Check 'Documentation pre-download size boundary' $documentationSizeValid 'Transfer and extracted-size evidence stays candidate-bound, accurately labelled and independent of acquisition authority; the implementation cites immutable owning release evidence without expanding schema or targets.'
 
     $forbiddenPluginPaths = @($trackedPaths | Where-Object { [System.IO.Path]::GetFileName($_) -ceq "package.json" -or [System.IO.Path]::GetExtension($_) -in @(".cs", ".asmdef", ".asmref") })
     Add-Check "No Unity companion implementation in documentation source" ($forbiddenPluginPaths.Count -eq 0) $(if ($forbiddenPluginPaths.Count) { "Unity package implementation files are tracked here: " + ($forbiddenPluginPaths -join ", ") } else { "No package.json, C#, asmdef, or asmref implementation file is tracked in this documentation repository." })
@@ -2013,7 +2023,7 @@ try {
     $draftStatusValid = @(
         @{ Path = "GeurtsTechniques/GeurtsFolderStructureTechnique.md"; Version = '0.17.1' },
         @{ Path = "GeurtsTechniques/GeurtsGameDesignDocumentationTechnique.md"; Version = '0.16.4' },
-        @{ Path = "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"; Version = '4.0.0' }
+        @{ Path = "GeurtsTechniques/GeurtsCommandmentsCompanionTechnique.md"; Version = $companionTechniqueVersion }
     ) | ForEach-Object {
         $record = Find-RegistryFile $_.Path $_.Version
         ([IO.File]::ReadAllText((Join-Path $RepositoryRoot $_.Path)) -match '(?im)^\*\*Status:\*\* Draft normative technique\s*$') -and
