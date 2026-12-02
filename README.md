@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Commandments
 
-**Version:** 0.81.65
+**Version:** 0.81.66
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative package; publication and implementation evidence are separate
 **Audience:** AI agents only
@@ -100,6 +100,11 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Changelog
+
+### 0.81.66 — 3 December 2026
+
+- Pin God 0.48.19 for lower-allocation Git discovery and strict packet length validation.
+- Clarify schema-4 compatibility and portable root routing in the Commandments Companion Technique.
 
 ### 0.81.65 — 3 December 2026
 
