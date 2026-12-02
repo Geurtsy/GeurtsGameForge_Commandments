@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Brick Contract
 
-**Version:** 1.31.1
+**Version:** 1.31.2
 **Required package path:** `GeurtsTechniques/GeurtsBrickContract.md`
 
 This document owns the shared brick contract and catalogue schema. AGENTS.md continues to own document selection and precedence. Catalogue entries become actionable only when their real installation sources are verified; appearance in this document alone does not publish a release.
@@ -178,7 +178,7 @@ The forge icon is an activity indicator and must have a clean silhouette without
 
 ## Explicit updates only
 
-**Installed Geurts Game Forge packages/bricks and managed Commandments/documentation must never update automatically.** Every Update or Update All requires a current explicit user Update action and the owning confirmation before dispatching package changes or acquiring replacement documentation. Package Update All confirms only its bounded package plan; it never replaces documentation. Content Update keeps its separate cancel-default confirmation and exact four targets.
+**Installed Geurts Game Forge packages/bricks and managed Commandments/documentation must never update automatically.** Every Update or Update All requires a current explicit user Update action and the owning confirmation before dispatching package changes or acquiring replacement documentation. Package Update All confirms only its bounded package plan; it never replaces documentation. Content Update keeps its separate cancel-default confirmation and the exact targets defined by the supported [Companion contract](GeurtsCommandmentsCompanionTechnique.md#2-closed-data-contract).
 
 Previously saved consent is never an exception. A deliberate God menu opening, startup, restored window, layout application, option toggle, module enablement, timer, schedule or read-only check completion cannot authorize package installation/update or documentation replacement. Remove or supersede the former **Automatically update packages and documentation** permission. Preserve compatible legacy settings and the `commandments_schema_3` token where needed for compatibility, but never consume them as mutation authority or reset unrelated settings.
 
@@ -200,7 +200,7 @@ Read-only availability checks retain their existing explicit Check/Refresh actio
 
 ### Adoption and owning implementation
 
-This requirement supersedes the previous saved-consent automatic-update permission. Reading these documents does not alter installed package behavior. Published God 0.39.4 still contains the legacy automatic-opening path; a matching implementation release is outstanding at this documentation revision's preparation stage. Verify the actual installed version and supported entry points. The [owner coordination record](../Migrations/v0.64.0.md) identifies exact settings, APIs, dispatch/resume handlers and acceptance cases; implementation and release evidence must be updated before claiming compliance.
+This requirement supersedes the previous saved-consent automatic-update permission. Reading these documents does not alter installed package behavior. God 0.48.10 adopts this update boundary for the dashboard, Commandments service and package queue. Earlier installations require verification of their actual version and entry points. The [owner coordination record](../Migrations/v0.64.0.md) retains historical implementation pointers. See the [adoption evidence](https://github.com/Geurtsy/com.geurts.gameforge.god/blob/77cf46703fb859d38629503c5eb993703a418bc9/Documentation~/Validation/ExplicitUpdates.json).
 
 This installed-package/content rule does not stop the separately authorized background game-change integration queue or publication after a user submits work. The Automation Technique owns that source-delivery workflow. It does not change optional asset sorting/renaming, layout, runtime services or their existing consent boundaries.
 
