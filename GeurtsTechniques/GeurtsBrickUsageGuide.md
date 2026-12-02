@@ -492,7 +492,7 @@ The optional Audio FMOD integration is not a separate current catalogue brick. I
 
 ### Diagnostics cold IL2CPP verification
 
-Diagnostics 0.11.11 remains unpublished. In Unity 6000.6.10f1, cold Windows x64 IL2CPP builds report the same three TextMesh Pro code-generation warnings in both optimization modes. Diagnostics 0.11.10 reproduced the warnings in the default mode. The candidate's size-optimized player matched all 256 formatter outputs. The zero-warning gate still applies. See [candidate and baseline evidence](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/07937aa2108edce80f5d5edfa805238ef7408de2/Documentation~/Validation/MetricFormatting.json) and [Unity issue UUM-145600](https://issuetracker.unity3d.com/issues/textmeshpro-warnings-are-thrown-after-building-ar-mobile-vr-and-mixed-reality-projects).
+Diagnostics 0.11.11 remains unpublished. In Unity 6000.6.10f1, cold Windows x64 IL2CPP builds report the same three TextMesh Pro code-generation warnings in both optimization modes. Diagnostics 0.11.10 reproduced the warnings in the default mode. The candidate's size-optimized player matched all 256 formatter outputs. A fresh control with bundled uGUI 2.6.0 and no Forge packages reproduced all three warnings. The zero-warning gate still applies. See [candidate and baseline evidence](https://github.com/Geurtsy/com.geurts.gameforge.diagnostics/blob/42f8bfe634cbdfd270118f6a01ec097092fe0d4a/Documentation~/Validation/MetricFormatting.json) and [Unity issue UUM-145600](https://issuetracker.unity3d.com/issues/textmeshpro-warnings-are-thrown-after-building-ar-mobile-vr-and-mixed-reality-projects).
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Change Log
