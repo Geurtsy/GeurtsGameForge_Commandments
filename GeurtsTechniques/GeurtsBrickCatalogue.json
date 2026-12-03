@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.91",
+  "packageVersion": "0.81.92",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -43,11 +43,11 @@
       "name": "Geurts Game Forge God",
       "description": "Required foundation for brick lifecycle, shared services, retained bootstrap, guarded package management and user-authorized AI background brick updates. Editor-only Commandments content retains separate confirmation. Does not require optional peer bricks.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.god",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -115,11 +115,11 @@
       "name": "Geurts Game Forge Diagnostics",
       "description": "Optional game diagnostics: logs, health checks, inspected values, session history, commands and Windows metrics. Runtime console installation is a separate opt-in action.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics",
-      "version": "0.11.16",
+      "version": "0.11.17",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#0ddd5ba1f66b7f3805b137b05d220ea97e4f1662",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#f166c2847dd0311e04dc12349fc3dff4c0b45cef",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -129,7 +129,7 @@
       "dependencies": [
         {
           "id": "com.geurts.gameforge.god",
-          "minimumVersion": "0.38.3"
+          "minimumVersion": "0.50.0"
         }
       ]
     },
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T05:20:00Z"
+  "publishedUtc": "2026-12-03T05:48:42Z"
 }
