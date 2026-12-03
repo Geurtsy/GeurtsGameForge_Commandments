@@ -8,18 +8,21 @@ $script:ValidatedRegistryJson = $null
 function Get-GeurtsLocalPackageFile {
     param([string]$Root, [string]$Relative)
     if ($Relative -cnotmatch '^(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$') { throw "Unsafe package path: $Relative" }
-    foreach ($segment in $Relative.Split('/')) {
+    $segments = $Relative.Split('/')
+    foreach ($segment in $segments) {
         if ($segment -in @('.', '..') -or $segment.EndsWith('.') -or
             $segment -match '^(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)') { throw "Unsafe package path: $Relative" }
     }
-    $current = Get-Item -LiteralPath ([IO.Path]::GetFullPath($Root)) -Force -ErrorAction Stop
-    if (($current.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation roots are not supported.' }
-    foreach ($segment in $Relative.Split('/')) {
-        $current = Get-Item -LiteralPath (Join-Path $current.FullName $segment) -Force -ErrorAction Stop
-        if (($current.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation paths are not supported.' }
+    $current = [IO.Path]::GetFullPath($Root)
+    $attributes = [IO.File]::GetAttributes($current)
+    if (($attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation roots are not supported.' }
+    foreach ($segment in $segments) {
+        $current = [IO.Path]::Combine($current, $segment)
+        $attributes = [IO.File]::GetAttributes($current)
+        if (($attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation paths are not supported.' }
     }
-    if ($current.PSIsContainer) { throw 'A documentation file was expected.' }
-    return $current.FullName
+    if (($attributes -band [IO.FileAttributes]::Directory) -ne 0) { throw 'A documentation file was expected.' }
+    return $current
 }
 
 function Assert-GeurtsRegistryProperties {

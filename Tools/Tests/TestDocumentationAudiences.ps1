@@ -126,6 +126,12 @@ Shared ending.
     [IO.File]::WriteAllText($registryPath, ($fixtureRegistry | ConvertTo-Json -Depth 6))
     [System.IO.File]::WriteAllText((Join-Path $fixture 'allowed.md'), $sample)
     [System.IO.File]::WriteAllText((Join-Path $fixture 'unregistered.md'), 'Do not load this file.')
+    $allowedFile = Join-Path $fixture 'allowed.md'
+    $allowedOriginal = Join-Path $fixture 'allowed-original'
+    [IO.File]::Move($allowedFile, $allowedOriginal)
+    [void][IO.Directory]::CreateDirectory($allowedFile)
+    try { Assert-Rejected { Read-GeurtsAudienceDocument -RepositoryRoot $fixture -Document 'allowed.md' } 'Reader rejects a directory registered as Markdown' }
+    finally { [IO.Directory]::Delete($allowedFile); [IO.File]::Move($allowedOriginal, $allowedFile) }
     $before = (Get-FileHash -LiteralPath (Join-Path $fixture 'allowed.md')).Hash
     Assert-Audience ((Read-GeurtsAudienceDocument -RepositoryRoot $fixture -Document 'allowed.md').Content -ceq $game.Content) 'Explicit registered file reads without Git or either legacy startup alias'
     foreach ($path in @('../outside.md', 'Docs/GameDesign/../../allowed.md', 'unregistered.md', 'C:/outside.md', 'allowed.json')) {

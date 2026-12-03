@@ -104,6 +104,7 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 ### 0.81.116 — 3 December 2026
 
 - Reuse one validated registry during the documentation preview checks.
+- Read filesystem attributes directly while retaining link and file-type checks.
 
 ### 0.81.115 — 3 December 2026
 
