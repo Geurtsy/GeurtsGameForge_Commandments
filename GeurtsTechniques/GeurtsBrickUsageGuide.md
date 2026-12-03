@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.109
+**Version:** 1.17.110
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -64,8 +64,8 @@ Compatibility screens unrelated paths before normalizing possible Quantum Consol
 ## BigBang
 
 **Catalogue ID:** `com.geurts.gameforge.bigbang`
-**Evidence version:** `0.9.6`
-**Source:** [package manifest](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/package.json), [capabilities](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/GameIntegration.md).
+**Evidence version:** `0.9.7`
+**Source:** [package manifest](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/package.json), [capabilities](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/GameIntegration.md).
 
 - **Use:** Prepare a fresh Forge Unity project and hand off to God; use BigCrunch only for separately requested whole-Forge removal.
 - **Prerequisites:** Windows, supported Unity and Git. BigBang requires the independent Compatibility core and itself compiles without God, Odin Inspector or Quantum Console; installation/handoff requires licensed Odin Inspector, Quantum Console and verified Steamworks.NET.
@@ -79,13 +79,15 @@ The BigBang 0.9.0 validation used God 0.44 and Compatibility 0.1. The installer 
 
 The earlier combined cohort removed owning release/archive digest gates. Native tests and the complete combined156-assembly default-diagnostic qualification pass with zero diagnostics. God additionally fixes missing-metadata information-panel reload; Steam preserves account-pinned cloud contracts. Native Steam acceptance remains unverified; visual checks are not required.
 
-Unity 6000.6.10f1 resolved BigBang 0.9.3 from Git and passed 44 focused Editor checks with God, Odin Inspector, Quantum Console and Steamworks.NET absent. The [0.9.3 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/History/AIUsabilityValidation-0.9.3.json) includes the six-assembly compiler replay and the exact Git, compiler and functional release checks. The [0.9.2 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/History/AIUsabilityValidation-0.9.2.json) retains its prior scope.
+Unity 6000.6.10f1 resolved BigBang 0.9.3 from Git and passed 44 focused Editor checks with God, Odin Inspector, Quantum Console and Steamworks.NET absent. The [0.9.3 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/History/AIUsabilityValidation-0.9.3.json) includes the six-assembly compiler replay and the exact Git, compiler and functional release checks. The [0.9.2 record](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/History/AIUsabilityValidation-0.9.2.json) retains its prior scope.
 
-BigBang 0.9.4 shares one current assembly inventory during each prerequisite check and reuses participation evidence across required APIs. Ninety-five focused Unity 6000.6.10f1 Editor cases passed in the independent fixture, including release selection and duplicate assembly refusal. [Prerequisite allocation benchmark](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/Validation/PrerequisiteAssemblyInventory.json). [0.9.4 evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/History/AIUsabilityValidation-0.9.4.json).
+BigBang 0.9.4 shares one current assembly inventory during each prerequisite check and reuses participation evidence across required APIs. Ninety-five focused Unity 6000.6.10f1 Editor cases passed in the independent fixture, including release selection and duplicate assembly refusal. [Prerequisite allocation benchmark](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/Validation/PrerequisiteAssemblyInventory.json). [0.9.4 evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/History/AIUsabilityValidation-0.9.4.json).
 
-BigBang 0.9.5 coalesces status refresh work and retains the six independently reported steps. Two samples of 512 passes over six unchanged steps recorded zero managed allocation events in the status setters, down from 6,144 events per sample. Changed reasons, severity and tooltip data stayed responsive in the isolated Editor fixture. Unity 6000.6.10f1 passed 87 selected EditMode checks and compiler replay reported zero diagnostics in 6 assemblies with the stale Odin define and no licensed assemblies. [0.9.5 evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/History/AIUsabilityValidation-0.9.5.json).
+BigBang 0.9.5 coalesces status refresh work and retains the six independently reported steps. Two samples of 512 passes over six unchanged steps recorded zero managed allocation events in the status setters, down from 6,144 events per sample. Changed reasons, severity and tooltip data stayed responsive in the isolated Editor fixture. Unity 6000.6.10f1 passed 87 selected EditMode checks and compiler replay reported zero diagnostics in 6 assemblies with the stale Odin define and no licensed assemblies. [0.9.5 evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/History/AIUsabilityValidation-0.9.5.json).
 
-BigBang saves successful compiler participant counts when compilation finishes and persists failures immediately. In a matched 64-callback Editor workload, mid-cycle session writes and managed allocation events fell from 64 to zero. The exact release passed 96 Editor tests and retained native completion across reload. [Current architecture](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/Architecture.md) and [0.9.6 Unity evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/178a636a5c1eb1d0e573346b60564fc812e6fc7c/Documentation~/AIUsabilityValidation.json).
+BigBang saves successful compiler participant counts when compilation finishes and persists failures immediately. In a matched 64-callback Editor workload, mid-cycle session writes and managed allocation events fell from 64 to zero. The exact release passed 96 Editor tests and retained native completion across reload. [Current architecture](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/Architecture.md) and [0.9.6 Unity evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/History/AIUsabilityValidation-0.9.6.json).
+
+BigBang 0.9.7 compares native fixture assets and settings directly with private originals using two fixed 64 KiB buffers. Unity 6000.6.10f1 passed 36 package-boundary tests and the native UPM failure preservation check. The comparison detected an edit with unchanged size and timestamp, an addition, and a deletion after an actual Editor reload. [0.9.7 evidence](https://github.com/Geurtsy/GeurtsGameForgeBigBang/blob/44729dd7ab868e8db81698fa603844f7dffa701c/Documentation~/AIUsabilityValidation.json).
 
 ## Commandments Compatibility
 
