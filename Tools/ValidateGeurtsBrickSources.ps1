@@ -1,4 +1,4 @@
-# Version: 1.2.2
+# Version: 1.2.3
 <#
 .SYNOPSIS
 Checks committed Unity package metadata and released catalogue source declarations.
@@ -81,7 +81,8 @@ function Get-GeurtsMetadataIssues([string]$Root, [string]$Commit, [string]$Prefi
     $tree = $Commit + ':' + $Prefix.TrimEnd('/')
     $entries = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     $inventory = Invoke-GeurtsGitRead $Root @('-c', 'core.quotePath=false', 'ls-tree', '-r', '-t', $tree)
-    foreach ($line in @($inventory -split "`n" | Where-Object { $_ })) {
+    foreach ($line in ($inventory -split "`n")) {
+        if (-not $line.Length) { continue }
         if ($line -notmatch '^(?<Mode>[0-9]{6}) (?:blob|tree|commit) [a-f0-9]{40}\t(?<Path>.+)$' -or $Matches.Path.StartsWith('"')) {
             throw 'Package tree contains an unsupported or escaped Git path.'
         }
@@ -97,14 +98,15 @@ function Get-GeurtsMetadataIssues([string]$Root, [string]$Commit, [string]$Prefi
         if ($entries[$path] -notin @('040000', '100644', '100755')) { $issues.Add("Unsupported imported Git object: $path"); continue }
         if ($isMeta) {
             if ($entries[$path] -eq '040000') { $issues.Add("Unsupported metadata directory: $path"); continue }
-            $metas.Add($path, (New-Object 'System.Collections.Generic.List[string]'))
+            $metas.Add($path, [System.Collections.Generic.List[string]]::new())
         }
         elseif (-not $entries.ContainsKey($path + '.meta')) { $issues.Add("Missing committed Unity metadata: $path.meta") }
     }
     if ($metas.Count) {
         # One Git read per package, rather than starting one process for every sidecar.
         $lines = Invoke-GeurtsGitRead $Root @('-c', 'core.quotePath=false', 'grep', '-I', '-n', '-E', '^(guid:|folderAsset:)', $tree, '--', '*.meta') @(0, 1)
-        foreach ($line in @($lines -split "`n" | Where-Object { $_ })) {
+        foreach ($line in ($lines -split "`n")) {
+            if (-not $line.Length) { continue }
             if (-not $line.StartsWith($tree + ':', [StringComparison]::Ordinal)) { throw 'Unexpected metadata grep output.' }
             $record = $line.Substring($tree.Length + 1)
             if ($record -notmatch '^(?<Path>.+?):[0-9]+:(?<Value>.*)$') { throw 'Unsupported metadata path in Git output.' }
@@ -113,20 +115,32 @@ function Get-GeurtsMetadataIssues([string]$Root, [string]$Commit, [string]$Prefi
     }
     $guids = @{}
     foreach ($path in $metas.Keys) {
-        $guidLines = @($metas[$path] | Where-Object { $_ -cmatch '^guid:' })
-        if ($guidLines.Count -ne 1 -or $guidLines[0] -cnotmatch '^guid: [a-fA-F0-9]{32}$' -or $guidLines[0] -match '^guid: 0{32}$') {
+        $guidLine = $null
+        $folderLine = $null
+        $guidLineCount = 0
+        $folderLineCount = 0
+        foreach ($line in $metas[$path]) {
+            if ($line.StartsWith('guid:', [StringComparison]::Ordinal)) {
+                $guidLine = $line
+                $guidLineCount++
+            }
+            elseif ($line.StartsWith('folderAsset:', [StringComparison]::Ordinal)) {
+                $folderLine = $line
+                $folderLineCount++
+            }
+        }
+        if ($guidLineCount -ne 1 -or $guidLine -cnotmatch '^guid: [a-fA-F0-9]{32}$' -or $guidLine -match '^guid: 0{32}$') {
             $issues.Add("Invalid Unity metadata GUID: $path")
         }
         else {
-            $guid = $guidLines[0].Substring(6).ToLowerInvariant()
+            $guid = $guidLine.Substring(6).ToLowerInvariant()
             if ($guids.ContainsKey($guid)) { $issues.Add("Duplicate Unity metadata GUID: $path and $($guids[$guid])") }
             else { $guids[$guid] = $path }
         }
         $asset = $path.Substring(0, $path.Length - 5)
-        $folderLines = @($metas[$path] | Where-Object { $_ -cmatch '^folderAsset:' })
-        $folder = $folderLines.Count -eq 1 -and $folderLines[0] -ceq 'folderAsset: yes'
+        $folder = $folderLineCount -eq 1 -and $folderLine -ceq 'folderAsset: yes'
         if ($entries.ContainsKey($asset)) {
-            if (($entries[$asset] -eq '040000') -ne $folder -or $folderLines.Count -gt 1) { $issues.Add("Unity metadata folder marker disagrees with asset: $path") }
+            if (($entries[$asset] -eq '040000') -ne $folder -or $folderLineCount -gt 1) { $issues.Add("Unity metadata folder marker disagrees with asset: $path") }
         }
         elseif (-not $folder) { $issues.Add("Orphan Unity file metadata: $path") }
         # A folderAsset sidecar can represent an intentionally empty folder: Git stores no empty trees.
