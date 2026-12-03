@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.107
+**Version:** 1.17.108
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -350,8 +350,8 @@ Angels 0.12.14 follows the nonvisual validation rule. Sorting, naming and audio-
 ## Archangels
 
 **Catalogue ID:** `com.geurts.gameforge.archangels`
-**Evidence version:** `0.1.0`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/9348b0338e424f4267e6d5f543cfca66d5559f96/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/9348b0338e424f4267e6d5f543cfca66d5559f96/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/9348b0338e424f4267e6d5f543cfca66d5559f96/Documentation~/AIUsability.md).
+**Evidence version:** `0.1.1`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/f1ca5369379bdb893f7de7773641217851963e64/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/f1ca5369379bdb893f7de7773641217851963e64/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/f1ca5369379bdb893f7de7773641217851963e64/Documentation~/API.md), [setup guide](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/f1ca5369379bdb893f7de7773641217851963e64/Documentation~/BeginnerGuide.md).
 
 - **Use:** Optional agent-setup brick. Keep it separate from Angels, God and Commandments; install only when selected.
 - **Prerequisites:** Unity 6000.6.3f1 or newer, God 0.44.0 and its required Core 0.1.0, licensed Odin Inspector and Quantum Console.
@@ -360,7 +360,7 @@ Angels 0.12.14 follows the nonvisual validation rule. Sorting, naming and audio-
 - **Lifecycle/settings:** Editor-only optional God-owned brick. Keep saved package profiles and generated guidance separate from runtime services; close and dispose owned views through the owner contract.
 - **Input:** The current project, selected role/purpose and bounded task request; read the pinned owning setup guide.
 - **Workflow:** Review local setup status, save explicitly, then generate/review the selected guide and task request. Existing conflicts remain visible; suggestions are not approved project decisions.
-- **Verify:** The source-matched owner validation records11native cases, host checks and corrected default-diagnostic C# qualification. Visual acceptance was explicitly user-waived, not passed.
+- **Verify:** The owner fixture passed 12 Edit Mode cases on Unity 6000.6.10f1, nine host checks and default-diagnostic qualification across 30 assemblies. A 24-edit burst triggered one refresh. Median processing time fell from 203.02 ms to 13.48 ms, excluding the 120 ms pause. [Source-matched validation](https://github.com/Geurtsy/com.geurts.gameforge.archangels/blob/f1ca5369379bdb893f7de7773641217851963e64/Documentation~/Validation.json).
 - **Limits:** No automatic model launch, project overwrite, package update or live worker deployment. Optional host/IPC source is not an instruction to deploy it. Keep exact APIs, template details and support limits in the owning package.
 
 ## Settings
