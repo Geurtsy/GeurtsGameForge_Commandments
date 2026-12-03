@@ -1,4 +1,4 @@
-# Version: 1.2.2
+# Version: 1.2.3
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -241,7 +241,7 @@ try {
     # Cheap static inspection cannot prove the gate rejects it; exercise real Git commits.
     $metadataRoot = $sourceRoots[0]
     $goodCommit = Invoke-GeurtsGitRead $metadataRoot @('rev-parse', 'HEAD')
-    foreach ($case in @('missing_instruction', 'missing_folder', 'malformed_guid', 'duplicate_guid', 'wrong_folder', 'orphan_file', 'streaming_dot')) {
+    foreach ($case in @('missing_instruction', 'missing_folder', 'malformed_guid', 'duplicate_guid', 'repeated_guid_key', 'wrong_folder', 'repeated_folder_key', 'orphan_file', 'streaming_dot')) {
         Invoke-GeurtsGitRead $metadataRoot @('reset', '--hard', $goodCommit) | Out-Null
         $instructionMeta = Join-Path $metadataRoot 'AGENTS.md.meta'
         switch ($case) {
@@ -249,7 +249,13 @@ try {
             'missing_folder' { Invoke-GeurtsGitRead $metadataRoot @('rm', '-q', '--', 'Editor.meta') | Out-Null }
             'malformed_guid' { [IO.File]::WriteAllText($instructionMeta, "fileFormatVersion: 2`nguid: invalid`n") }
             'duplicate_guid' { [IO.File]::WriteAllText($instructionMeta, [IO.File]::ReadAllText((Join-Path $metadataRoot 'package.json.meta'))) }
+            'repeated_guid_key' {
+                $validMeta = [IO.File]::ReadAllText($instructionMeta)
+                $guidLine = [regex]::Match($validMeta, '(?m)^guid: [a-fA-F0-9]{32}').Value
+                [IO.File]::AppendAllText($instructionMeta, "`n$guidLine`n")
+            }
             'wrong_folder' { [IO.File]::WriteAllText((Join-Path $metadataRoot 'Editor.meta'), [IO.File]::ReadAllText($instructionMeta)) }
+            'repeated_folder_key' { [IO.File]::AppendAllText((Join-Path $metadataRoot 'Editor.meta'), "`nfolderAsset: yes`n") }
             'orphan_file' { [IO.File]::WriteAllText((Join-Path $metadataRoot 'Orphan.txt.meta'), [IO.File]::ReadAllText($instructionMeta).Replace('guid: ', 'guid: 0')) }
             'streaming_dot' {
                 [IO.Directory]::CreateDirectory((Join-Path $metadataRoot 'StreamingAssets')) | Out-Null
@@ -267,7 +273,9 @@ try {
             'missing_folder' { 'Missing committed Unity metadata: Editor.meta' }
             'malformed_guid' { 'Invalid Unity metadata GUID: AGENTS.md.meta' }
             'duplicate_guid' { 'Duplicate Unity metadata GUID:' }
+            'repeated_guid_key' { 'Invalid Unity metadata GUID: AGENTS.md.meta' }
             'wrong_folder' { 'folder marker disagrees' }
+            'repeated_folder_key' { 'Unity metadata folder marker disagrees with asset: Editor.meta' }
             'orphan_file' { 'Orphan Unity file metadata: Orphan.txt.meta' }
             'streaming_dot' { 'Missing committed Unity metadata: StreamingAssets/.config.meta' }
         }
