@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.73
+**Version:** 1.17.74
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -389,8 +389,8 @@ Scene Loading 0.7.10 follows the nonvisual validation rule. The functional scene
 ## Save and Load
 
 **Catalogue ID:** `com.geurts.gameforge.saveload`
-**Evidence version:** `0.6.2`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/Documentation~/AIUsability.md).
+**Evidence version:** `0.6.3`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/Documentation~/AIUsability.md).
 
 - **Use:** Local named gameplay slots with explicit participants and transactional restore, plus optional reviewed complete-slot cloud saving.
 - **Prerequisites:** God, both licensed libraries, authored Save Profile and exactly its required participant set; no optional peer brick for local saving. Cloud uses the optional Steam account-pinned provider through God.
@@ -400,14 +400,15 @@ Scene Loading 0.7.10 follows the nonvisual validation rule. The functional scene
 - **Verify:** Check real file roundtrip, corrupt/newer input preservation and participant failure/partial restore. Use the linked concrete gameplay recipe and its isolated test.
 - **Limits:** No implicit scene loading, arbitrary object graph serialization, background cloud sync, automatic conflict winner or automatic recovery. PARTIAL restore needs game-owned recovery; checksums do not authenticate data.
 
-Cloud saving stays off by default. Review both local/cloud copies and the explicitly selected Steam account; the game/player chooses which copy to transfer. Stale local/remote revisions, account/provider changes, corrupt/newer schemas and forbidden provenance block mutation. Import uses the protected local writer and retains its backup; normal Load applies gameplay later. Cache acknowledgement is not server synchronization. [Owning cloud guide](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/Documentation~/CloudSaving.md).
+Cloud saving stays off by default. Review both local/cloud copies and the explicitly selected Steam account; the game/player chooses which copy to transfer. Stale local/remote revisions, account/provider changes, corrupt/newer schemas and forbidden provenance block mutation. Import uses the protected local writer and retains its backup; normal Load applies gameplay later. Cache acknowledgement is not server synchronization. [Owning cloud guide](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/Documentation~/CloudSaving.md).
 
-[Current validation](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/Documentation~/AIUsabilityValidation.json) covers 46 EditMode tests in Unity 6000.6.10f1 on the exact Git-resolved release, including real local file operations, optional cloud guardrails through a controlled provider and the [local score recipe](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/Tools~/Examples/GameplayExample.cs). The default-diagnostic compiler replay passed 31 assemblies. The Profiles tab and collapsed findings coalesce repeated authoring invalidations while explicit profile selection and creation refresh immediately. A warmed Editor burst of 64 invalidations produced 31 allocation events, down from 1,474.
+[0.6.2 validation](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/Documentation~/History/AIUsabilityValidation-0.6.2.json) covers 46 EditMode tests in Unity 6000.6.10f1 on the exact Git-resolved release, including real local file operations, optional cloud guardrails through a controlled provider and the [local score recipe](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/Tools~/Examples/GameplayExample.cs). The default-diagnostic compiler replay passed 31 assemblies. The Profiles tab and collapsed findings coalesce repeated authoring invalidations while explicit profile selection and creation refresh immediately. A warmed Editor burst of 64 invalidations produced 31 allocation events, down from 1,474.
 
-[Prior 0.6.1 evidence](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/Documentation~/History/AIUsabilityValidation-0.6.1.json) retains the local file decode measurements.
+[Prior 0.6.1 evidence](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/Documentation~/History/AIUsabilityValidation-0.6.1.json) retains the local file decode measurements.
 
-[Historical 0.6.0 evidence](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/29398aae6b1d0be8359656d099048d422256d3f6/Documentation~/History/AIUsabilityValidation-0.6.0.json) retains the earlier test scope. Real Steam account, native cloud synchronization and player acceptance remain separate.
+[Historical 0.6.0 evidence](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/Documentation~/History/AIUsabilityValidation-0.6.0.json) retains the earlier test scope. Real Steam account, native cloud synchronization and player acceptance remain separate.
 
+Save and Load 0.6.3 writes the UTF-8 payload directly into the final version-one file buffer. The matched 1 MiB participant workload recorded 16 and 14 allocation events per encoding. The two removed buffers held 2.00 MiB per encoding based on their released capacities. Both payload sizes produced identical complete file digests, and tests verified multibyte data and the exact size bound. [0.6.3 Unity evidence](https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/5b98eb816ad02f6798a454032de8115889eebc26/Documentation~/AIUsabilityValidation.json).
 
 ## Audio
 
