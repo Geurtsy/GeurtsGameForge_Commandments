@@ -1,4 +1,4 @@
-# Version: 1.2.4
+# Version: 1.2.5
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -197,6 +197,11 @@ try {
         }
         Invoke-GeurtsGitRead $root @('init', '-q', '-b', 'main') | Out-Null
         Invoke-GeurtsGitRead $root @('remote', 'add', 'origin', "https://github.com/fixture/$owner.git") | Out-Null
+        # Git's custom display settings and binary path attributes must not change declaration framing.
+        foreach ($setting in @('grep.lineNumber','grep.column','grep.heading','grep.break')) {
+            Invoke-GeurtsGitRead $root @('config', '--local', $setting, 'true') | Out-Null
+        }
+        [IO.File]::WriteAllText((Join-Path $root '.gitattributes'), "package.json -diff`nForgeCapabilities.json -diff`n")
         Invoke-GeurtsGitRead $root @('add', '--', '.') | Out-Null
         Invoke-GeurtsGitRead $root @('-c', 'user.name=Forge Tests', '-c', 'user.email=tests@example.invalid', 'commit', '-qm', 'Fixture') | Out-Null
         $commit = Invoke-GeurtsGitRead $root @('rev-parse', 'HEAD')
@@ -304,6 +309,31 @@ try {
     $metadataCode = $LASTEXITCODE
     $metadataResult = $output | ConvertFrom-Json
     Assert-Source ($metadataCode -eq 0 -and $metadataResult.checks[0].commit -ceq ($entries[1].source.Split('#')[1])) 'Standalone gate checks nested package contents, not its ignored repository parent'
+    Invoke-GeurtsGitRead $metadataRoot @('rm', '-q', '--', 'ForgeCapabilities.json') | Out-Null
+    Invoke-GeurtsGitRead $metadataRoot @('-c','user.name=Forge Tests','-c','user.email=tests@example.invalid','commit','-qm','Missing capability declaration') | Out-Null
+    $missingCapabilityCommit = Invoke-GeurtsGitRead $metadataRoot @('rev-parse', 'HEAD')
+    $entries[0].source = $entries[0].source -replace '#[a-f0-9]{40}$', ('#' + $missingCapabilityCommit)
+    Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
+    $check = Invoke-FixtureGate $sourceRoots
+    Assert-Source ($check.Code -ne 0 -and [bool]($check.Result.failures -match 'Missing or empty committed ForgeCapabilities.json')) 'Batched declaration read requires both exact committed files'
+    Invoke-GeurtsGitRead $metadataRoot @('reset', '--hard', $goodCommit) | Out-Null
+    $entries[0].source = $entries[0].source -replace '#[a-f0-9]{40}$', ('#' + $goodCommit)
+    Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
+
+    Invoke-GeurtsGitRead $metadataRoot @('rm', '-q', '--', 'package.json') | Out-Null
+    $manifestDirectory = Join-Path $metadataRoot 'package.json'
+    [IO.Directory]::CreateDirectory($manifestDirectory) | Out-Null
+    [IO.File]::WriteAllText((Join-Path $manifestDirectory 'notes.tmp'), 'Nonempty Git tree with no imported child.')
+    [IO.File]::AppendAllText(($manifestDirectory + '.meta'), "folderAsset: yes`n")
+    Invoke-GeurtsGitRead $metadataRoot @('add', '--', 'package.json', 'package.json.meta') | Out-Null
+    Invoke-GeurtsGitRead $metadataRoot @('-c','user.name=Forge Tests','-c','user.email=tests@example.invalid','commit','-qm','Manifest path is a directory') | Out-Null
+    $badManifestCommit = Invoke-GeurtsGitRead $metadataRoot @('rev-parse', 'HEAD')
+    $output = & $gateScript -MetadataRepository $metadataRoot -MetadataRef $badManifestCommit -OutputFormat Json
+    $metadataCode = $LASTEXITCODE
+    $metadataResult = $output | ConvertFrom-Json
+    Assert-Source ($metadataCode -ne 0 -and [bool]($metadataResult.failures -match 'no committed regular package.json file')) 'Standalone gate refuses a directory in place of the package manifest'
+    Invoke-GeurtsGitRead $metadataRoot @('reset', '--hard', $goodCommit) | Out-Null
+
     [IO.File]::WriteAllText((Join-Path $metadataRoot 'Editor/Provider.cs'), 'internal static class FixtureProvider {}')
     $beforeSource = $entries[0].source
     $root = $sourceRoots[0]

@@ -1,4 +1,4 @@
-# Version: 1.2.4
+# Version: 1.2.5
 <#
 .SYNOPSIS
 Checks committed Unity package metadata and released catalogue source declarations.
@@ -63,6 +63,43 @@ function Invoke-GeurtsGitRead([string]$Root, [string[]]$GitArguments, [int[]]$Al
 }
 
 
+function Get-GeurtsPinnedDeclarations([string]$Root, [string]$Commit, [string]$Prefix) {
+    $tree = $Commit + ':' + $Prefix.TrimEnd('/')
+    $manifestPrefix = "${tree}:package.json:"
+    $capabilityPrefix = "${tree}:ForgeCapabilities.json:"
+    $manifest = [System.Text.StringBuilder]::new()
+    $capabilities = [System.Text.StringBuilder]::new()
+    # Match every line from the two exact blobs in one read. Override Git's optional output formatting.
+    $output = Invoke-GeurtsGitRead $Root @(
+        'grep', '-a', '-H', '--no-line-number', '--no-column', '--no-heading', '--no-break', '--color=never',
+        '--threads=1', '-E', '^', $tree, '--', 'package.json', 'ForgeCapabilities.json'
+    ) @(0, 1)
+    foreach ($line in ($output -split "`n")) {
+        if (-not $line.Length) { continue }
+        if ($line.StartsWith($manifestPrefix, [StringComparison]::Ordinal)) {
+            $target = $manifest
+            $start = $manifestPrefix.Length
+        }
+        elseif ($line.StartsWith($capabilityPrefix, [StringComparison]::Ordinal)) {
+            $target = $capabilities
+            $start = $capabilityPrefix.Length
+        }
+        else { throw 'Unexpected committed package declaration path in Git output.' }
+
+        # Remove the declaration UTF-8 BOM after the Git path prefix, before passing the line to the JSON reader.
+        if ($target.Length -eq 0 -and $line.Length -gt $start -and $line[$start] -ceq [char]0xfeff) { $start++ }
+        $value = $line.Substring($start)
+        if ($value.IndexOf([char]0) -ge 0) { throw 'Committed package declarations must be JSON text.' }
+        $null = $target.Append($value).Append("`n")
+    }
+    if (-not $manifest.Length) { throw 'Missing or empty committed package.json.' }
+    if (-not $capabilities.Length) { throw 'Missing or empty committed ForgeCapabilities.json.' }
+    [pscustomobject]@{
+        Package = ConvertFrom-Json -InputObject $manifest.ToString()
+        Capabilities = ConvertFrom-Json -InputObject $capabilities.ToString()
+    }
+}
+
 function Test-GeurtsImportedPath([string]$Path, [bool]$IsDirectory = $false) {
     # Git has no portable hidden attribute. Use Unity's name-based exclusions only.
     $streaming = $false
@@ -88,7 +125,9 @@ function Get-GeurtsMetadataIssues([string]$Root, [string]$Commit, [string]$Prefi
         }
         $entries.Add($Matches.Path, $Matches.Mode)
     }
-    if (-not $entries.ContainsKey('package.json')) { throw 'Selected package tree has no committed package.json.' }
+    if (-not $entries.ContainsKey('package.json') -or $entries['package.json'] -notin @('100644', '100755')) {
+        throw 'Selected package tree has no committed regular package.json file.'
+    }
     $metas = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([StringComparer]::Ordinal)
     foreach ($path in $entries.Keys) {
         $isMeta = $path.EndsWith('.meta', [StringComparison]::OrdinalIgnoreCase)
@@ -104,7 +143,7 @@ function Get-GeurtsMetadataIssues([string]$Root, [string]$Commit, [string]$Prefi
     }
     if ($metas.Count) {
         # One Git read per package, rather than starting one process for every sidecar.
-        $lines = Invoke-GeurtsGitRead $Root @('-c', 'core.quotePath=false', 'grep', '-I', '-n', '-E', '^(guid:|folderAsset:)', $tree, '--', '*.meta') @(0, 1)
+        $lines = Invoke-GeurtsGitRead $Root @('-c', 'core.quotePath=false', 'grep', '-I', '-H', '-n', '--no-column', '--no-heading', '--no-break', '--color=never', '-E', '^(guid:|folderAsset:)', $tree, '--', '*.meta') @(0, 1)
         foreach ($line in ($lines -split "`n")) {
             if (-not $line.Length) { continue }
             if (-not $line.StartsWith($tree + ':', [StringComparison]::Ordinal)) { throw 'Unexpected metadata grep output.' }
@@ -332,8 +371,9 @@ try {
                     $logicalPath = [System.IO.Path]::GetFullPath((Join-Path $sourceRoot ($pin.Prefix + $file)))
                     if ($logicalPath.Length -ge 260) { throw "Manifest path is $($logicalPath.Length) characters (maximum 259): $logicalPath" }
                 }
-                $package = (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + 'package.json'))) | ConvertFrom-Json
-                $capabilities = (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + 'ForgeCapabilities.json'))) | ConvertFrom-Json
+                $declarations = Get-GeurtsPinnedDeclarations $sourceRoot $commit $pin.Prefix
+                $package = $declarations.Package
+                $capabilities = $declarations.Capabilities
                 $entryIssues = @(Get-GeurtsBrickSourceIssues $brick $package $capabilities $catalogue) + @(Get-GeurtsMetadataIssues $sourceRoot $commit $pin.Prefix)
                 # God reads this extra declaration when reviewing Multiplayer's bundled-transport releases.
                 if ($brick.id -ceq 'com.geurts.gameforge.multiplayer' -and [version]$brick.version -ge [version]'0.5.0') {
