@@ -1,4 +1,4 @@
-# Version: 1.2.3
+# Version: 1.2.4
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -329,6 +329,51 @@ try {
     Assert-Source ($check.Code -ne 0 -and ($check.Result.failures -match 'Git read failed')) 'Missing pinned commit cannot fall back to HEAD'
     $check = Invoke-FixtureGate @()
     Assert-Source ($check.Code -ne 0 -and ($check.Result.failures -match 'SourceRepositories is required')) 'Publication cannot pass without source evidence'
+
+    # Reuse the disposable nested owner and exercise the catalogue CLI at real commits.
+    $multiplayer = New-Comparison
+    $multiplayer.brick.id = $multiplayer.package.name = $multiplayer.capabilities.packageId = 'com.geurts.gameforge.multiplayer'
+    $multiplayer.brick.version = $multiplayer.package.version = $multiplayer.capabilities.packageVersion = '0.6.6'
+    Write-SourceFixture $workingPackage $multiplayer.package
+    Write-SourceFixture (Join-Path $nestedRoot 'Packages~/Peer/ForgeCapabilities.json') $multiplayer.capabilities
+    $declarationPath = Join-Path $nestedRoot 'Packages~/Peer/MultiplayerDependencies.json'
+    $entries[1].id = $multiplayer.brick.id
+    $entries[1].version = $multiplayer.brick.version
+    foreach ($case in @('missing', 'invalid_json', 'stale', 'matching')) {
+        if ($case -ne 'missing') {
+            $content = switch ($case) {
+                'invalid_json' { '[{"packageVersion":"0.6.6"}]' }
+                'stale' { '{"packageVersion":"0.6.2"}' }
+                'matching' { '{"packageVersion":"0.6.6"}' }
+            }
+            [IO.File]::WriteAllText($declarationPath, $content)
+            if ($case -eq 'invalid_json') {
+                [IO.File]::WriteAllLines(($declarationPath + '.meta'), @('fileFormatVersion: 2', ('guid: ' + [Guid]::NewGuid().ToString('N'))))
+            }
+        }
+        Invoke-GeurtsGitRead $nestedRoot @('add', '--', 'Packages~/Peer') | Out-Null
+        Invoke-GeurtsGitRead $nestedRoot @('-c','user.name=Forge Tests','-c','user.email=tests@example.invalid','commit','-qm',"Multiplayer declaration $case") | Out-Null
+        $pinned = Invoke-GeurtsGitRead $nestedRoot @('rev-parse', 'HEAD')
+        $entries[1].source = $goodNestedSource -replace '#[a-f0-9]{40}$', ('#' + $pinned)
+        Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
+        if ($case -eq 'stale') { [IO.File]::WriteAllText($declarationPath, '{"packageVersion":"0.6.6"}') }
+        if ($case -eq 'matching') { [IO.File]::WriteAllText($declarationPath, '{"packageVersion":"0.6.2"}') }
+        $check = Invoke-FixtureGate $sourceRoots
+        $selected = @($check.Result.checks | Where-Object id -ceq $entries[1].id)
+        switch ($case) {
+            'matching' {
+                Assert-Source ($check.Code -eq 0 -and $selected.Count -eq 1 -and $selected[0].passed -and $selected[0].commit -ceq $pinned) 'Matching nested Multiplayer declaration passes despite stale checkout bytes'
+            }
+            'stale' {
+                Assert-Source ($check.Code -ne 0 -and $selected.Count -eq 1 -and $selected[0].commit -ceq $pinned -and
+                    [bool]($selected[0].issues -match 'packageVersion must match selected Multiplayer release')) 'Stale pinned Multiplayer declaration fails despite corrected checkout bytes'
+            }
+            default {
+                Assert-Source ($check.Code -ne 0 -and $selected.Count -eq 1 -and
+                    [bool]($selected[0].issues -match 'requires a readable JSON object in MultiplayerDependencies.json')) "Multiplayer declaration $case fails at its pinned commit"
+            }
+        }
+    }
 }
 catch { $testFailures.Add("Harness error: $($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)") }
 finally {
