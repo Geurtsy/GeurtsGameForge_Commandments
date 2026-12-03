@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Commandments
 
-**Version:** 0.81.157
+**Version:** 0.81.158
 **Unity minimum:** Unity 6.6 (6000.6.3f1) or newer
 **Status:** Draft normative package; publication and implementation evidence are separate
 **Audience:** AI agents only
@@ -100,6 +100,10 @@ Each checkout's `origin` must match its catalogue source repository. Fetch the p
 
 <!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->
 ## Changelog
+
+### 0.81.158 — 4 December 2026
+
+- Read both exact package declarations together during source validation. Use a fixed Git output format and accept UTF-8 declarations with a leading BOM. Standalone metadata validation requires a regular package manifest.
 
 ### 0.81.157 — 4 December 2026
 
