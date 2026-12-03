@@ -1,0 +1,24 @@
+# Version: 1.0.0
+name: Validate Forge brick metadata
+description: Verify committed Unity metadata for the checked-out Forge package.
+inputs:
+  package-path:
+    description: Repository-relative package directory for a nested Unity package.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Verify committed Unity metadata
+      shell: pwsh
+      env:
+        GEURTS_METADATA_PACKAGE_PATH: ${{ inputs.package-path }}
+      run: |
+        $commit = & git -C $env:GITHUB_WORKSPACE rev-parse --verify HEAD
+        if ($LASTEXITCODE -ne 0 -or $commit -cnotmatch '^[a-f0-9]{40}$' -or $commit -cne $env:GITHUB_SHA) {
+          throw 'Check out the GitHub event commit at the workspace root before validating metadata.'
+        }
+
+        $validator = Join-Path $env:GITHUB_ACTION_PATH '../../ValidateGeurtsBrickSources.ps1'
+        & $validator -MetadataRepository $env:GITHUB_WORKSPACE -MetadataRef $commit -MetadataPackagePath $env:GEURTS_METADATA_PACKAGE_PATH
+        exit $LASTEXITCODE

@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Game Forge Brick Contract
 
-**Version:** 1.31.3
+**Version:** 1.31.4
 **Required package path:** `GeurtsTechniques/GeurtsBrickContract.md`
 
 This document owns the shared brick contract and catalogue schema. AGENTS.md continues to own document selection and precedence. Catalogue entries become actionable only when their real installation sources are verified; appearance in this document alone does not publish a release.
@@ -118,7 +118,14 @@ Before publishing an owning candidate, run the shared read-only gate from one co
 # For a nested UPM package, also pass -MetadataPackagePath 'Packages~/Example'.
 ```
 
-Wire this gate into each new brick's release validation/CI and retain its exact candidate commit and successful result. An uncommitted, ignored or untracked sidecar cannot satisfy it. Nonzero exit blocks publication; fix the owning source and rerun against the final committed candidate. The same check runs for every released Catalogue pin through `-SourceRepositories`, so new entries receive it without a per-brick allowlist. Source publication remains separate from confirmed consumer updates.
+Wire this gate into each new brick's release validation/CI and retain its exact candidate commit and successful result. On GitHub Actions, use the [shared metadata action](../Tools/GitHub/ValidateBrickMetadata/action.yml) after checkout in the existing Windows release job. Pin the action to a full released Commandments commit SHA. It checks the event commit at the workspace root with the validator from that same Commandments revision. For a nested package, supply its repository-relative `package-path`.
+
+```yaml
+- name: Verify committed Unity metadata
+  uses: Geurtsy/GeurtsGameForge_Commandments/Tools/GitHub/ValidateBrickMetadata@FULL_RELEASED_COMMANDMENTS_COMMIT_SHA
+```
+
+An uncommitted, ignored or untracked sidecar cannot satisfy it. Nonzero exit blocks publication; fix the owning source and rerun against the final committed candidate. The same check runs for every released Catalogue pin through `-SourceRepositories`, so new entries receive it without a per-brick allowlist. Source publication remains separate from confirmed consumer updates.
 
 The check requires committed sidecars, one nonzero 32-hex GUID per imported sidecar, unique GUIDs within the package, matching folder markers and no orphan file sidecars. A folder sidecar may represent an empty Git folder. It derives import participation from Unity's [name-based hidden-asset rules](https://docs.unity3d.com/6000.6/Documentation/Manual/SpecialFolders.html): dot-prefixed names (except beneath StreamingAssets), tilde-suffixed names, `cvs`, and `.tmp` files are ignored with their ignored parent subtrees; `.meta` files do not need sidecars of their own. `Documentation~` and `Tools~` therefore require no sidecars. The package root itself is excluded. Git does not preserve Windows hidden attributes; an OS-only hidden flag is no exemption. Symlinks/submodules in imported content fail closed. This static check does not certify importer settings, cross-package GUID uniqueness, compilation or actual Unity import; retain those owning release checks. See Unity's [UPM layout](https://docs.unity3d.com/6000.6/Documentation/Manual/cus-layout.html).
 
