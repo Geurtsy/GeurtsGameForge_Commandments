@@ -1,4 +1,4 @@
-# Version: 1.2.3
+# Version: 1.2.4
 <#
 .SYNOPSIS
 Checks committed Unity package metadata and released catalogue source declarations.
@@ -266,6 +266,21 @@ function Get-GeurtsBrickSourceIssues($Brick, $Package, $Capabilities, $Catalogue
     return $issues.ToArray()
 }
 
+function Get-GeurtsMultiplayerDeclarationIssues([string]$Root, [string]$Commit, [string]$Prefix, [string]$SelectedVersion) {
+    $relative = $Prefix + 'MultiplayerDependencies.json'
+    $path = [IO.Path]::GetFullPath((Join-Path $Root $relative))
+    if ($path.Length -ge 260) { return "Dependency declaration path is $($path.Length) characters (maximum 259): $path" }
+    try {
+        $json = Invoke-GeurtsGitRead $Root @('show', ($Commit + ':' + $relative))
+        if ($json -notmatch '^\s*\{') { throw 'Expected a JSON object.' }
+        $declaration = $json | ConvertFrom-Json
+    }
+    catch { return 'The pinned Multiplayer release requires a readable JSON object in MultiplayerDependencies.json.' }
+    if ($declaration.packageVersion -isnot [string] -or $declaration.packageVersion -cne $SelectedVersion) {
+        return "MultiplayerDependencies.json packageVersion must match selected Multiplayer release '$SelectedVersion'."
+    }
+}
+
 # Dot-sourcing exposes the pure comparison and Git reader for isolated regression tests only.
 if ($MyInvocation.InvocationName -eq '.') { return }
 
@@ -320,6 +335,10 @@ try {
                 $package = (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + 'package.json'))) | ConvertFrom-Json
                 $capabilities = (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + 'ForgeCapabilities.json'))) | ConvertFrom-Json
                 $entryIssues = @(Get-GeurtsBrickSourceIssues $brick $package $capabilities $catalogue) + @(Get-GeurtsMetadataIssues $sourceRoot $commit $pin.Prefix)
+                # God reads this extra declaration when reviewing Multiplayer's bundled-transport releases.
+                if ($brick.id -ceq 'com.geurts.gameforge.multiplayer' -and [version]$brick.version -ge [version]'0.5.0') {
+                    $entryIssues += @(Get-GeurtsMultiplayerDeclarationIssues $sourceRoot $commit $pin.Prefix $brick.version)
+                }
                 if (-not $entryIssues.Count) {
                     # Operations can share a provider file. Reuse its pinned source text within this package.
                     $operationSources = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
