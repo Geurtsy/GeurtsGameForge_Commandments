@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.160",
+  "packageVersion": "0.81.161",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -115,11 +115,11 @@
       "name": "Geurts Game Forge Diagnostics",
       "description": "Optional game diagnostics: logs, health checks, inspected values, session history, commands and Windows metrics. Runtime console installation is a separate opt-in action.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics",
-      "version": "0.11.21",
+      "version": "0.11.22",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#8cdba0c6a1d67d490b665c4b7aa6bc0b51cb29c0",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#efc8a7755d39cdbe3dd9af7d2316928c60832a7e",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -207,11 +207,11 @@
       "name": "Geurts Game Forge Save and Load",
       "description": "Local gameplay saves with optional reviewed Steam Cloud slot transfer. Use profiles, explicit participants and named slots; local saving works without Steam. Cloud is off by default and requires an explicit account/copy choice.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.saveload",
-      "version": "0.6.12",
+      "version": "0.6.13",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#bf2d25dc2ac193a6c230cc2f0894a64105cd62cb",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#4e44f72bf4640e76257b21a62bdeb5520297f590",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -276,11 +276,11 @@
       "name": "Geurts Game Forge Object Pooling",
       "description": "Reusable prefab pooling with bounded growth, prewarming, generation-bound leases and explicit reset/return ownership. Game adapters retain responsibility for their object lifetimes.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling",
-      "version": "0.9.8",
+      "version": "0.9.9",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#fd4a8c13201ff4e59fa047554e5c0b0c238960f6",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#63306392db1d282307ee90db9f5e6d75a3ee470e",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T23:22:43Z"
+  "publishedUtc": "2026-12-03T23:34:45Z"
 }
