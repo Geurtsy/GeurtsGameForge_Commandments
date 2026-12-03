@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.111",
+  "packageVersion": "0.81.112",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -339,11 +339,11 @@
       "name": "Geurts Game Forge Archangels",
       "description": "Optional Editor agent-setup brick for Unity 6000.6.3f1 or newer: saved roles, project guidance and explicit task-request preparation. Requires God 0.44 and its Compatibility prerequisite; no automatic model launch or package update.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.archangels",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#9348b0338e424f4267e6d5f543cfca66d5559f96",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#f1ca5369379bdb893f7de7773641217851963e64",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T10:16:21Z"
+  "publishedUtc": "2026-12-03T10:31:35Z"
 }
