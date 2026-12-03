@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.146
+**Version:** 1.17.147
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -94,8 +94,8 @@ BigBang 0.9.7 compares native fixture assets and settings directly with private 
 ## Commandments Compatibility
 
 **Catalogue ID:** `com.geurts.gameforge.documentation`
-**Evidence version:** `0.16.3`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/4b6af739d7494a55690d6e9d78d8ef9973e284f0/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/4b6af739d7494a55690d6e9d78d8ef9973e284f0/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/4b6af739d7494a55690d6e9d78d8ef9973e284f0/Documentation~/AIUsability.md).
+**Evidence version:** `0.16.4`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/Documentation~/AIUsability.md).
 
 - **Use:** Retain existing legacy Companion Editor callers during migration to God. Excluded from fresh installations and Install All.
 - **Prerequisites:** No God/vendor compile dependency; compatible God is required to perform delegated content work and God requires both licensed libraries.
@@ -105,11 +105,13 @@ BigBang 0.9.7 compares native fixture assets and settings directly with private 
 - **Verify:** Check actual installed identities and callable God owner. Confirm an absent owner reports unavailable, automatic calls refuse without invoking consent callbacks, and the adapter starts no acquisition.
 - **Limits:** Updating this adapter cannot disable an older God dashboard updater. Forwarding is verified with God 0.48.6 on Windows Unity 6000.6.10f1. The adapter owns no installer or updater.
 
-[Owner validation](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/4b6af739d7494a55690d6e9d78d8ef9973e284f0/Documentation~/AIUsabilityValidation.json) records four passing tests each with and without God installed. Each Windows Editor fixture resolved the exact adapter from Git, compiled the [supported example](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/4b6af739d7494a55690d6e9d78d8ef9973e284f0/Tools~/Examples/AutomationExample.cs), and passed default-diagnostic compilation of its dependency graph. The tests cover a missing owner, passive handoff, legacy automatic-update refusal and reconstruction of the retired window.
+[Owner validation](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/Documentation~/AIUsabilityValidation.json) records four passing tests each with and without God installed. Each Windows Editor fixture resolved the exact adapter from Git, compiled the [supported example](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/Tools~/Examples/AutomationExample.cs), and passed default-diagnostic compilation of its dependency graph. The tests cover a missing owner, passive handoff, legacy automatic-update refusal and reconstruction of the retired window.
 
-Adapter 0.16.3 reuses successful God API type lookups. Reads still request the current service value, and an absent owner remains discoverable later. All six owned C# files, including the supported example, have XML summaries for their classes, methods and constructors. [Prior 0.16.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/4b6af739d7494a55690d6e9d78d8ef9973e284f0/Documentation~/History/AIUsabilityValidation-0.16.2.json).
+Adapter 0.16.3 reuses successful God API type lookups. Reads still request the current service value, and an absent owner remains discoverable later. All six owned C# files, including the supported example, have XML summaries for their classes, methods and constructors. [Prior 0.16.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/Documentation~/History/AIUsabilityValidation-0.16.2.json).
 
-[Historical 0.16.1 evidence](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/4b6af739d7494a55690d6e9d78d8ef9973e284f0/Documentation~/History/AIUsabilityValidation-0.16.1.json) retains its original scope. Existing consumers update explicitly.
+[Historical 0.16.1 evidence](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/Documentation~/History/AIUsabilityValidation-0.16.1.json) retains its original scope. Existing consumers update explicitly.
+
+Adapter 0.16.4 adds the shared committed Unity metadata step to its existing release job. The Windows Unity 6000.6.10f1 fixtures requalified the exact adapter Git source with and without God. [0.16.3 validation](https://github.com/Geurtsy/com.geurts.gameforge.commandments/blob/f308894a3e8b1523386565d5d174e82ffc5c4a22/Documentation~/History/AIUsabilityValidation-0.16.3.json) retains the previous release evidence.
 
 ## God
 
