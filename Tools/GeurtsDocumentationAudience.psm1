@@ -1,4 +1,4 @@
-# Version: 2.0.4
+# Version: 2.0.5
 Set-StrictMode -Version Latest
 $script:ValidatedRegistryManifest = $null
 $script:ValidatedRegistryJson = $null
@@ -248,14 +248,14 @@ function Read-GeurtsRegisteredDocument {
     $text = [System.IO.File]::ReadAllText((Get-GeurtsLocalPackageFile $root $relative))
     $audienceRead = ConvertTo-GeurtsAudienceText -Text $text -Mode $Mode -IncludeHuman:$IncludeHuman
     if ($relative -ceq 'AGENTS.md' -and $audienceRead.SkippedLines -gt 0) { throw 'AGENTS.md must be read in full; startup rules cannot be audience-filtered.' }
-    $sectionRead = Select-GeurtsDocumentSections -SectionRecords @($registry.controlledSections) -Document $relative -Source $text -Content $audienceRead.Content -SourceLines $audienceRead.SourceLines -Sections $Sections
+    $sectionRead = Select-GeurtsDocumentSections -SectionRecords @($registry.controlledSections) -Document $relative -Source $text -Content $audienceRead.Content -SourceLines $audienceRead.SourceLines -Sections $Sections -Preview:$Preview
     [pscustomobject]@{
-        Content = if ($Preview) { '' } else { $sectionRead.Content }
+        Content = $sectionRead.Content
         FileAudience = $audienceRead.FileAudience
         HasFileTag = $audienceRead.HasFileTag
         SourceCharacters = $audienceRead.SourceCharacters
-        ReturnedCharacters = if ($Preview) { 0 } else { $sectionRead.Content.Length }
-        ReadingCharacters = $sectionRead.Content.Length
+        ReturnedCharacters = $sectionRead.Content.Length
+        ReadingCharacters = $sectionRead.ReadingCharacters
         FullAudienceCharacters = $audienceRead.ReturnedCharacters
         SkippedLines = $audienceRead.SkippedLines
         SkippedSections = $sectionRead.SkippedSections
@@ -348,7 +348,7 @@ function Get-GeurtsHeadingParts {
 
 # Only the AGENTS-owned registry may make a section conditional. Untabled content stays required.
 function Select-GeurtsDocumentSections {
-    param([object[]]$SectionRecords, [string]$Document, [string]$Source, [AllowEmptyString()][string]$Content, [int[]]$SourceLines, [string[]]$Sections)
+    param([object[]]$SectionRecords, [string]$Document, [string]$Source, [AllowEmptyString()][string]$Content, [int[]]$SourceLines, [string[]]$Sections, [switch]$Preview)
     $protectedPaths = @('AGENTS.md', 'AI_READ_FIRST.md', 'GeurtsTechniqueManifest.md',
         'GeurtsTechniques/GeurtsAgentTechnique.md', 'GeurtsTechniques/GeurtsGitIgnoreTechnique.md',
         'GeurtsTechniques/GeurtsGitAttributesTechnique.md')
@@ -375,7 +375,7 @@ function Select-GeurtsDocumentSections {
     }
     # Translate original boundaries through audience filtering instead of reparsing
     # concatenated text. Hidden headings still end preceding optional topics.
-    $contentLines = @([regex]::Matches($Content, '[^\r\n]*(?:\r\n|\n|\r|$)') | Where-Object { $_.Length -gt 0 })
+    $contentLines = [regex]::Matches($Content, '[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+$')
     if ($contentLines.Count -ne $SourceLines.Count) { throw 'Audience source-line mapping is inconsistent; no partial content returned.' }
     $parts = New-Object 'System.Collections.Generic.List[object]'
     $cursor = 0
@@ -389,11 +389,14 @@ function Select-GeurtsDocumentSections {
         if ($id -ceq 'core') { continue }
         if (@($parts | Where-Object { $_.Level -eq 2 -and $_.Visible -and $_.Heading -ceq $idToHeading[$id] }).Count -ne 1) { throw "Section '$id' is not readable in the chosen audience mode." }
     }
-    $output = New-Object System.Text.StringBuilder
+    # Previews need counts only. Full reads can directly reuse the filtered text.
+    $copySections = -not $Preview -and $Sections
+    $output = if ($copySections) { [System.Text.StringBuilder]::new() }
     $index = New-Object 'System.Collections.Generic.List[object]'
     $skipped = 0
     $firstStart = if ($parts.Count) { $parts[0].Start } else { $Content.Length }
-    [void]$output.Append($Content.Substring(0, $firstStart))
+    $readingCharacters = $firstStart
+    if ($copySections) { [void]$output.Append($Content, 0, $firstStart) }
     for ($position = 0; $position -lt $parts.Count; $position++) {
         $part = $parts[$position]
         $end = if ($position + 1 -lt $parts.Count) { $parts[$position + 1].Start } else { $Content.Length }
@@ -406,10 +409,18 @@ function Select-GeurtsDocumentSections {
                 required = -not $optional; selected = $include; characters = $length;
                 whenRequired = if ($optional) { $conditions[$id] } else { 'Always in the selected audience mode.' } })
         }
-        if ($include) { [void]$output.Append($Content.Substring($part.Start, $length)) }
+        if ($include) {
+            $readingCharacters += $length
+            if ($copySections) { [void]$output.Append($Content, $part.Start, $length) }
+        }
         elseif ($part.Visible) { $skipped++ }
     }
-    [pscustomobject]@{ Content = $output.ToString(); Headings = $index.ToArray(); SkippedSections = $skipped }
+    [pscustomobject]@{
+        Content = if ($Preview) { '' } elseif ($copySections) { $output.ToString() } else { $Content }
+        ReadingCharacters = $readingCharacters
+        Headings = $index.ToArray()
+        SkippedSections = $skipped
+    }
 }
 
 Export-ModuleMember -Function ConvertTo-GeurtsAudienceText, Read-GeurtsAudienceDocument, Read-GeurtsDocumentationRegistry, Get-GeurtsDocumentationPreviewFailures
