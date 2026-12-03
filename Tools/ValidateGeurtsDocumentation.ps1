@@ -1,5 +1,5 @@
 # ValidateGeurtsDocumentation.ps1
-# Version: 0.74.4
+# Version: 0.74.5
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -253,14 +253,8 @@ try {
         'It never counts as reading the rules', 'Changelogs and historical release summaries are never mandatory routine reading')) {
         if (-not $manifestText.Contains($rule)) { $sectionFailures.Add("Missing efficient-reading boundary: $rule") | Out-Null }
     }
-    foreach ($relative in @($listedRecords.Path | Where-Object { $_.EndsWith('.md') } | Sort-Object -Unique)) {
-        try {
-            $preview = Read-GeurtsAudienceDocument -RepositoryRoot $RepositoryRoot -Document $relative -Mode ForgeDevelopment -IncludeHuman -Preview
-            if (-not $preview.PreviewOnly -or $preview.Content.Length -ne 0 -or $preview.ReturnedCharacters -ne 0) {
-                throw 'Preview must return metadata only.'
-            }
-        }
-        catch { $sectionFailures.Add("${relative}: $($_.Exception.Message)") | Out-Null }
+    foreach ($failure in @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $RepositoryRoot)) {
+        $sectionFailures.Add($failure) | Out-Null
     }
     Add-Check 'Controlled section registry and preview' ($sectionFailures.Count -eq 0) $(if ($sectionFailures.Count) { $sectionFailures -join '; ' } else { 'Every controlled heading resolves uniquely in registered, non-protected Markdown; previews contain no document text and new untabled rules remain required.' })
 

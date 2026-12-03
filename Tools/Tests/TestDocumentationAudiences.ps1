@@ -1,4 +1,4 @@
-# Version: 2.0.1
+# Version: 2.0.2
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
@@ -216,6 +216,24 @@ Always retain this newly introduced requirement.
     Assert-Audience ($preview.DocumentMetadata.version -ceq '1.0.0' -and
         @($preview.Headings | Where-Object id -ceq 'audio')[0].whenRequired -ceq 'Audio work only.' -and
         $preview.DocumentMetadata.controlledSections.Count -eq 2) 'Targeted preview exposes document version and exact applicability conditions'
+    $missingPreview = @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $fixture)
+    Assert-Audience ($missingPreview.Count -eq 1 -and $missingPreview[0].StartsWith('linked/secret.md:')) 'Batch preview reports an absent registered path'
+    $allowedPath = Join-Path $fixture 'allowed.md'
+    $allowedBytes = [IO.File]::ReadAllBytes($allowedPath)
+    $scopedBytes = [IO.File]::ReadAllBytes($scopedPath)
+    try {
+        [IO.File]::AppendAllText($allowedPath, "`r`n<!-- GEURTS-SECTION:BEGIN UNKNOWN -->")
+        [IO.File]::AppendAllText($scopedPath, "`r`n<!-- GEURTS-SECTION:BEGIN UNKNOWN -->")
+        $previewFailures = @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $fixture)
+        Assert-Audience ($previewFailures.Count -eq 3 -and $previewFailures[0].StartsWith('allowed.md:') -and
+            $previewFailures[1].StartsWith('linked/secret.md:') -and $previewFailures[2].StartsWith('scoped.md:')) 'Batch preview reports each bad document in the existing stable order'
+    }
+    finally {
+        [IO.File]::WriteAllBytes($allowedPath, $allowedBytes)
+        [IO.File]::WriteAllBytes($scopedPath, $scopedBytes)
+    }
+    $repairedPreview = @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $fixture)
+    Assert-Audience ($repairedPreview.Count -eq 1 -and $repairedPreview[0] -ceq $missingPreview[0]) 'The next batch reads the repaired files'
     $manifestPath = Join-Path $fixture 'AGENTS.md'
     $validManifest = [IO.File]::ReadAllText($manifestPath)
     foreach ($badManifest in @($validManifest.Replace('GEURTS-REGISTRY:', 'UNKNOWN:'),
