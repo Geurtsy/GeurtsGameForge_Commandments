@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.74",
+  "packageVersion": "0.81.75",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -43,11 +43,11 @@
       "name": "Geurts Game Forge God",
       "description": "Required foundation for brick lifecycle, shared services, retained bootstrap, guarded package management and user-authorized AI background brick updates. Editor-only Commandments content retains separate confirmation. Does not require optional peer bricks.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.god",
-      "version": "0.48.20",
+      "version": "0.48.21",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#dfc5ca8ebdb0bb9ee3873546fa5c4664095f10a9",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#ea50796709ec2883f2e21987f1c913a619012152",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T01:09:50Z"
+  "publishedUtc": "2026-12-03T01:28:42Z"
 }
