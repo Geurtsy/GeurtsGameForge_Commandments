@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.155",
+  "packageVersion": "0.81.156",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -115,11 +115,11 @@
       "name": "Geurts Game Forge Diagnostics",
       "description": "Optional game diagnostics: logs, health checks, inspected values, session history, commands and Windows metrics. Runtime console installation is a separate opt-in action.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics",
-      "version": "0.11.20",
+      "version": "0.11.21",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#e81e14e5965e88d0ee354bb725a4437d467f356a",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#8cdba0c6a1d67d490b665c4b7aa6bc0b51cb29c0",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T22:15:50Z"
+  "publishedUtc": "2026-12-03T22:34:19Z"
 }
