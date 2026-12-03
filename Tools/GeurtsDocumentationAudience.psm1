@@ -1,4 +1,4 @@
-# Version: 2.0.3
+# Version: 2.0.4
 Set-StrictMode -Version Latest
 $script:ValidatedRegistryManifest = $null
 $script:ValidatedRegistryJson = $null
@@ -28,9 +28,12 @@ function Get-GeurtsLocalPackageFile {
 function Assert-GeurtsRegistryProperties {
     param($Value, [string[]]$Names)
     if ($null -eq $Value -or $Value -isnot [pscustomobject]) { throw 'Registry object expected.' }
-    $actual = @($Value.PSObject.Properties.Name | Sort-Object)
-    $expected = @($Names | Sort-Object)
-    if (($actual -join '|') -cne ($expected -join '|')) { throw 'Missing or unsupported registry fields.' }
+    $properties = $Value.PSObject.Properties
+    if (@($properties).Count -ne $Names.Count) { throw 'Missing or unsupported registry fields.' }
+    foreach ($name in $Names) {
+        $property = $properties[$name]
+        if ($null -eq $property -or $property.Name -cne $name) { throw 'Missing or unsupported registry fields.' }
+    }
 }
 
 function Read-GeurtsDocumentationRegistry {
@@ -53,10 +56,10 @@ function Read-GeurtsDocumentationRegistry {
     }
     # ConvertFrom-Json in Windows PowerShell silently accepts duplicate properties.
     # Inspect decoded object keys first, including escaped and case-variant aliases.
-    $objects = New-Object 'System.Collections.Generic.Stack[object]'
+    $objects = [System.Collections.Generic.Stack[object]]::new()
     foreach ($token in [regex]::Matches($json, '"(?:[^"\\]|\\.)*"|[{}\[\]]')) {
         if ($token.Value -ceq '{') {
-            $objects.Push((New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)))
+            $objects.Push(([System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)))
         }
         elseif ($token.Value -ceq '[') { $objects.Push($null) }
         elseif ($token.Value -in @('}', ']')) {
@@ -82,7 +85,7 @@ function Read-GeurtsDocumentationRegistry {
     if ($registry.schemaVersion -isnot [string] -or $registry.schemaVersion -cne '1.0.0') { throw 'Unsupported documentation registry schema.' }
     if ($registry.packageVersion -isnot [string] -or $registry.packageVersion -cne $version[0].Groups[1].Value) { throw 'Registry package version differs from the same-copy AGENTS.md.' }
     if ($registry.files -isnot [array] -or $registry.files.Count -eq 0 -or $registry.controlledSections -isnot [array]) { throw 'Registry files and controlledSections must be arrays.' }
-    $paths = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $paths = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($file in $registry.files) {
         Assert-GeurtsRegistryProperties $file @('path', 'version', 'role')
         if ($file.path -isnot [string] -or $file.path -cnotmatch '^(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$') { throw 'Unsafe registry file path.' }
@@ -98,12 +101,13 @@ function Read-GeurtsDocumentationRegistry {
         $record = @($registry.files | Where-Object { $_.path -ceq $required })
         if ($record.Count -ne 1 -or $record[0].version -cne $registry.packageVersion) { throw "Missing or mismatched registry bootstrap record: $required" }
     }
-    $keys = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-    $headings = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    $keys = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $headings = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     $protected = @('AGENTS.md', 'AI_READ_FIRST.md', 'GeurtsTechniqueManifest.md', 'GeurtsTechniques/GeurtsAgentTechnique.md', 'GeurtsTechniques/GeurtsGitIgnoreTechnique.md', 'GeurtsTechniques/GeurtsGitAttributesTechnique.md')
+    $registeredPaths = @($registry.files.path)
     foreach ($section in $registry.controlledSections) {
         Assert-GeurtsRegistryProperties $section @('document', 'id', 'heading', 'whenRequired')
-        if ($section.document -isnot [string] -or $section.document -cnotin @($registry.files.path) -or
+        if ($section.document -isnot [string] -or $section.document -cnotin $registeredPaths -or
             -not $section.document.EndsWith('.md', [StringComparison]::Ordinal) -or $section.document -cin $protected -or
             $section.document.StartsWith('Tools/AIAgentInstructionTemplates/', [StringComparison]::Ordinal)) { throw 'Controlled section must belong to registered, non-protected Markdown.' }
         if ($section.id -isnot [string] -or $section.id -cnotmatch '^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$' -or $section.id -ceq 'core' -or

@@ -1,4 +1,4 @@
-# Version: 2.0.2
+# Version: 2.0.3
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
@@ -212,6 +212,9 @@ Always retain this newly introduced requirement.
         $scopedManifest.Replace('"path": "allowed.md"', '"path": "CON.md"'),
         $scopedManifest.Replace('"path": "allowed.md"', '"path": "scoped.md"'),
         $scopedManifest.Replace('"heading": "Maintainer backend"', '"heading": "Audio topic"'),
+        $scopedManifest.Replace('"schemaVersion": "1.0.0"', '"SchemaVersion": "1.0.0"'),
+        $scopedManifest.Replace('"role": "Fixture"', '"audience": "Fixture"'),
+        $scopedManifest.Replace('"schemaVersion": "1.0.0"', '"schemaVersion": "1.0.0", "SCHEMAVERSION": "1.0.0"'),
         $scopedManifest.Replace('"schemaVersion": "1.0.0"', '"schemaVersion": "1.0.0", "schemaVersion": "1.0.0"'),
         $scopedManifest.Replace('"schemaVersion": "1.0.0"', '"schemaVersion": "1.0.0", "sch\u0065maVersion": "1.0.0"')
     )) {
