@@ -1,4 +1,4 @@
-# Version: 2.0.1
+# Version: 2.0.2
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
@@ -126,6 +126,12 @@ Shared ending.
     [IO.File]::WriteAllText($registryPath, ($fixtureRegistry | ConvertTo-Json -Depth 6))
     [System.IO.File]::WriteAllText((Join-Path $fixture 'allowed.md'), $sample)
     [System.IO.File]::WriteAllText((Join-Path $fixture 'unregistered.md'), 'Do not load this file.')
+    $allowedFile = Join-Path $fixture 'allowed.md'
+    $allowedOriginal = Join-Path $fixture 'allowed-original'
+    [IO.File]::Move($allowedFile, $allowedOriginal)
+    [void][IO.Directory]::CreateDirectory($allowedFile)
+    try { Assert-Rejected { Read-GeurtsAudienceDocument -RepositoryRoot $fixture -Document 'allowed.md' } 'Reader rejects a directory registered as Markdown' }
+    finally { [IO.Directory]::Delete($allowedFile); [IO.File]::Move($allowedOriginal, $allowedFile) }
     $before = (Get-FileHash -LiteralPath (Join-Path $fixture 'allowed.md')).Hash
     Assert-Audience ((Read-GeurtsAudienceDocument -RepositoryRoot $fixture -Document 'allowed.md').Content -ceq $game.Content) 'Explicit registered file reads without Git or either legacy startup alias'
     foreach ($path in @('../outside.md', 'Docs/GameDesign/../../allowed.md', 'unregistered.md', 'C:/outside.md', 'allowed.json')) {
@@ -216,6 +222,24 @@ Always retain this newly introduced requirement.
     Assert-Audience ($preview.DocumentMetadata.version -ceq '1.0.0' -and
         @($preview.Headings | Where-Object id -ceq 'audio')[0].whenRequired -ceq 'Audio work only.' -and
         $preview.DocumentMetadata.controlledSections.Count -eq 2) 'Targeted preview exposes document version and exact applicability conditions'
+    $missingPreview = @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $fixture)
+    Assert-Audience ($missingPreview.Count -eq 1 -and $missingPreview[0].StartsWith('linked/secret.md:')) 'Batch preview reports an absent registered path'
+    $allowedPath = Join-Path $fixture 'allowed.md'
+    $allowedBytes = [IO.File]::ReadAllBytes($allowedPath)
+    $scopedBytes = [IO.File]::ReadAllBytes($scopedPath)
+    try {
+        [IO.File]::AppendAllText($allowedPath, "`r`n<!-- GEURTS-SECTION:BEGIN UNKNOWN -->")
+        [IO.File]::AppendAllText($scopedPath, "`r`n<!-- GEURTS-SECTION:BEGIN UNKNOWN -->")
+        $previewFailures = @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $fixture)
+        Assert-Audience ($previewFailures.Count -eq 3 -and $previewFailures[0].StartsWith('allowed.md:') -and
+            $previewFailures[1].StartsWith('linked/secret.md:') -and $previewFailures[2].StartsWith('scoped.md:')) 'Batch preview reports each bad document in the existing stable order'
+    }
+    finally {
+        [IO.File]::WriteAllBytes($allowedPath, $allowedBytes)
+        [IO.File]::WriteAllBytes($scopedPath, $scopedBytes)
+    }
+    $repairedPreview = @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $fixture)
+    Assert-Audience ($repairedPreview.Count -eq 1 -and $repairedPreview[0] -ceq $missingPreview[0]) 'The next batch reads the repaired files'
     $manifestPath = Join-Path $fixture 'AGENTS.md'
     $validManifest = [IO.File]::ReadAllText($manifestPath)
     foreach ($badManifest in @($validManifest.Replace('GEURTS-REGISTRY:', 'UNKNOWN:'),

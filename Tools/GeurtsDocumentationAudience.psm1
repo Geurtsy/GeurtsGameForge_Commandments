@@ -1,4 +1,4 @@
-# Version: 2.0.2
+# Version: 2.0.3
 Set-StrictMode -Version Latest
 $script:ValidatedRegistryManifest = $null
 $script:ValidatedRegistryJson = $null
@@ -8,18 +8,21 @@ $script:ValidatedRegistryJson = $null
 function Get-GeurtsLocalPackageFile {
     param([string]$Root, [string]$Relative)
     if ($Relative -cnotmatch '^(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+$') { throw "Unsafe package path: $Relative" }
-    foreach ($segment in $Relative.Split('/')) {
+    $segments = $Relative.Split('/')
+    foreach ($segment in $segments) {
         if ($segment -in @('.', '..') -or $segment.EndsWith('.') -or
             $segment -match '^(?i:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)') { throw "Unsafe package path: $Relative" }
     }
-    $current = Get-Item -LiteralPath ([IO.Path]::GetFullPath($Root)) -Force -ErrorAction Stop
-    if (($current.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation roots are not supported.' }
-    foreach ($segment in $Relative.Split('/')) {
-        $current = Get-Item -LiteralPath (Join-Path $current.FullName $segment) -Force -ErrorAction Stop
-        if (($current.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation paths are not supported.' }
+    $current = [IO.Path]::GetFullPath($Root)
+    $attributes = [IO.File]::GetAttributes($current)
+    if (($attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation roots are not supported.' }
+    foreach ($segment in $segments) {
+        $current = [IO.Path]::Combine($current, $segment)
+        $attributes = [IO.File]::GetAttributes($current)
+        if (($attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'Linked documentation paths are not supported.' }
     }
-    if ($current.PSIsContainer) { throw 'A documentation file was expected.' }
-    return $current.FullName
+    if (($attributes -band [IO.FileAttributes]::Directory) -ne 0) { throw 'A documentation file was expected.' }
+    return $current
 }
 
 function Assert-GeurtsRegistryProperties {
@@ -205,6 +208,16 @@ function ConvertTo-GeurtsAudienceText {
     }
 }
 
+# Apply the same relative Markdown selection rules to individual and batch reads.
+function Get-GeurtsDocumentationPath([string]$Document) {
+    $relative = $Document.Replace('\', '/')
+    if ($relative -notmatch '^(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.md$' -or
+        @($relative.Split('/') | Where-Object { $_ -in @('.', '..') }).Count -gt 0) {
+        throw 'Document must be a relative Markdown path listed in the AGENTS-owned package registry.'
+    }
+    return $relative
+}
+
 function Read-GeurtsAudienceDocument {
     [CmdletBinding()]
     param(
@@ -217,14 +230,17 @@ function Read-GeurtsAudienceDocument {
     )
     # This reader never discovers project files or follows paths outside this package.
     $root = [System.IO.Path]::GetFullPath($RepositoryRoot)
-    $relative = $Document.Replace('\', '/')
-    if ($relative -notmatch '^(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.md$' -or
-        @($relative.Split('/') | Where-Object { $_ -in @('.', '..') }).Count -gt 0) {
-        throw 'Document must be a relative Markdown path listed in the AGENTS-owned package registry.'
-    }
+    $relative = Get-GeurtsDocumentationPath $Document
     $registry = Read-GeurtsDocumentationRegistry -RepositoryRoot $root
     $record = @($registry.files | Where-Object { $_.path -ceq $relative })
     if ($record.Count -ne 1) { throw "Document is not registered in this package: $relative" }
+    Read-GeurtsRegisteredDocument -Root $root -Registry $registry -Record $record[0] -Mode $Mode -IncludeHuman:$IncludeHuman -Sections $Sections -Preview:$Preview
+}
+
+# Read only a document selected from the locally validated registry.
+function Read-GeurtsRegisteredDocument {
+    param([string]$Root, $Registry, $Record, [string]$Mode, [switch]$IncludeHuman, [string[]]$Sections, [switch]$Preview)
+    $relative = $Record.path
     $text = [System.IO.File]::ReadAllText((Get-GeurtsLocalPackageFile $root $relative))
     $audienceRead = ConvertTo-GeurtsAudienceText -Text $text -Mode $Mode -IncludeHuman:$IncludeHuman
     if ($relative -ceq 'AGENTS.md' -and $audienceRead.SkippedLines -gt 0) { throw 'AGENTS.md must be read in full; startup rules cannot be audience-filtered.' }
@@ -241,10 +257,29 @@ function Read-GeurtsAudienceDocument {
         SkippedSections = $sectionRead.SkippedSections
         PreviewOnly = [bool]$Preview
         Headings = $sectionRead.Headings
-        DocumentMetadata = [pscustomobject]@{ path = $record[0].path; version = $record[0].version; role = $record[0].role;
+        DocumentMetadata = [pscustomobject]@{ path = $Record.path; version = $Record.version; role = $Record.role;
             controlledSections = @($registry.controlledSections | Where-Object { $_.document -ceq $relative }) }
         PackageVersion = $registry.packageVersion
         RegistrySchemaVersion = $registry.schemaVersion
+    }
+}
+
+# Report invalid previews in one source pass while reusing one validated registry.
+function Get-GeurtsDocumentationPreviewFailures {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$RepositoryRoot)
+    $root = [System.IO.Path]::GetFullPath($RepositoryRoot)
+    $registry = Read-GeurtsDocumentationRegistry -RepositoryRoot $root
+    $documents = @($registry.files | Where-Object { $_.path.EndsWith('.md') } | Sort-Object path)
+    foreach ($record in $documents) {
+        try {
+            $null = Get-GeurtsDocumentationPath $record.path
+            $preview = Read-GeurtsRegisteredDocument -Root $root -Registry $registry -Record $record -Mode ForgeDevelopment -IncludeHuman -Preview
+            if (-not $preview.PreviewOnly -or $preview.Content.Length -ne 0 -or $preview.ReturnedCharacters -ne 0) {
+                throw 'Preview must return metadata only.'
+            }
+        }
+        catch { "$($record.path): $($_.Exception.Message)" }
     }
 }
 
@@ -373,4 +408,4 @@ function Select-GeurtsDocumentSections {
     [pscustomobject]@{ Content = $output.ToString(); Headings = $index.ToArray(); SkippedSections = $skipped }
 }
 
-Export-ModuleMember -Function ConvertTo-GeurtsAudienceText, Read-GeurtsAudienceDocument, Read-GeurtsDocumentationRegistry
+Export-ModuleMember -Function ConvertTo-GeurtsAudienceText, Read-GeurtsAudienceDocument, Read-GeurtsDocumentationRegistry, Get-GeurtsDocumentationPreviewFailures
