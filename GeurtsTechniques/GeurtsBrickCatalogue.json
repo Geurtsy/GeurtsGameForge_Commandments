@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.161",
+  "packageVersion": "0.81.162",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -138,11 +138,11 @@
       "name": "Geurts Game Forge Angels",
       "description": "Optional Editor tools for project organization, reviewed naming, sorting and game-design document import. Paid Codex/audio analysis requires explicit setup and consent; scans preserve completed work on cancellation.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.angels",
-      "version": "0.12.14",
+      "version": "0.12.15",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#8570ba37494c9d0b62a080295fae904b59ede999",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#dab2459667c0c3580f85bbccdb1e7947edd344d5",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -161,11 +161,11 @@
       "name": "Geurts Game Forge Settings System",
       "description": "Game settings with reviewed Unity provider setup, local preferences and player-added alternate controls. Stage/Apply/Cancel validates every collision pair; optional UI Foundations supplies stacked editable conflict dialogs.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.settings",
-      "version": "0.9.10",
+      "version": "0.9.11",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#71733d2c4bbadb8046f90dbf7b8b88f9702d9444",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d4dd0711267b2298d55dbce973090e3facc267cf",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -253,11 +253,11 @@
       "name": "Geurts Game Forge User Interface Foundations",
       "description": "UI Toolkit menus, typed actions, shared colours/fonts and optional Inspector-authored button, panel/frame and native scrollbar Sprite artwork. Includes editable stacked keybinding-conflict dialogs. New hosts use PanelRenderer; existing UIDocument setups remain supported.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface",
-      "version": "0.15.10",
+      "version": "0.15.11",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#b1bc42db5f52be3326795b41341a43cb8fc1c8d9",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#81951aefec5360d8568a0afbf748ea9e1560c354",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T23:34:45Z"
+  "publishedUtc": "2026-12-03T23:53:54Z"
 }
