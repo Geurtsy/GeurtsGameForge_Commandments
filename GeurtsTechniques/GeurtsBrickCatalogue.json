@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.93",
+  "packageVersion": "0.81.94",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -184,11 +184,11 @@
       "name": "Geurts Game Forge Scene Loading and Bootstrap",
       "description": "Additive scene destinations, retained bootstrap, readiness and transition presentation. Use for content replacement without unloading bootstrap; optional pool cooperation does not add a peer dependency.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading",
-      "version": "0.7.11",
+      "version": "0.7.12",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#a927a5d7e99397fdde776cf2f3cddd143ba71b20",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#568054428f619d11703e65bcc44049a1d25cd766",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T06:03:53Z"
+  "publishedUtc": "2026-12-03T06:17:42Z"
 }
