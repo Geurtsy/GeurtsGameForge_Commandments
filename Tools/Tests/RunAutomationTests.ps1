@@ -1,5 +1,5 @@
 # RunAutomationTests.ps1
-# Version: 0.74.4
+# Version: 0.74.5
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -423,6 +423,15 @@ try {
         $inventoryRun = Invoke-StaticValidation -FixtureRoot $inventoryFixture
         Assert-True ($inventoryRun.Code -ne 0 -and $inventoryRun.Output.Contains('[FAIL] Git-tracked package inventory')) "Registry rejects $inventoryCase against actual Git membership"
     }
+
+    $deletedInventoryFixture = New-StaticValidationFixture -Parent $testRoot -Name 'static-inventory-deleted-file'
+    $deletedInventoryPath = Join-Path $deletedInventoryFixture 'TransientInventory.md'
+    Write-Utf8 -Path $deletedInventoryPath -Text "Temporary unregistered fixture.`r`n"
+    & git -C $deletedInventoryFixture add -- 'TransientInventory.md'
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot stage the transient inventory fixture file.' }
+    [IO.File]::Delete($deletedInventoryPath)
+    $deletedInventoryRun = Invoke-StaticValidation -FixtureRoot $deletedInventoryFixture
+    Assert-True ($deletedInventoryRun.Code -eq 0) 'Inventory excludes an index entry deleted from the worktree without staging the deletion'
 
     $draftManifestText = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot "AGENTS.md"))
     $draftReadmeText = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot "README.md"))
