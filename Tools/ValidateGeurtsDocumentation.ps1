@@ -1,5 +1,5 @@
 # ValidateGeurtsDocumentation.ps1
-# Version: 0.74.5
+# Version: 0.74.6
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -107,18 +107,29 @@ function Get-GitTrackedPaths([string]$Root) {
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        $output = @(& git -c core.quotepath=false -C $Root ls-files --cached -- 2>&1)
+        $output = @(& git -c core.quotepath=false -C $Root ls-files -t --cached --deleted -- 2>&1)
         $exitCode = $LASTEXITCODE
-        $deletedOutput = @(& git -c core.quotepath=false -C $Root ls-files --deleted -- 2>&1)
-        $deletedExitCode = $LASTEXITCODE
     }
     finally { $ErrorActionPreference = $previousPreference }
-    if ($exitCode -ne 0 -or $deletedExitCode -ne 0) {
+    if ($exitCode -ne 0) {
         throw "Unable to enumerate Git-tracked source files: $($output -join [Environment]::NewLine)"
     }
-    $deletedSet = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
-    foreach ($deletedPath in $deletedOutput) { [void]$deletedSet.Add(([string]$deletedPath).Replace('\', '/')) }
-    return @($output | ForEach-Object { ([string]$_).Replace('\', '/') } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and -not $deletedSet.Contains($_) })
+
+    $trackedPaths = [System.Collections.Generic.List[string]]::new()
+    $deletedPaths = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($entry in $output) {
+        $line = [string]$entry
+        if ($line -cnotmatch '^[HSMR] .+') { throw "Unexpected Git-tracked source listing: $line" }
+        $path = $line.Substring(2).Replace('\', '/')
+        if ($line[0] -ceq 'R') { [void]$deletedPaths.Add($path) }
+        else { $trackedPaths.Add($path) }
+    }
+
+    # Git reports a deleted worktree path as both an index entry and a deletion.
+    # Keep any repeated index entries so the inventory check can report conflicts.
+    foreach ($path in $trackedPaths) {
+        if (-not $deletedPaths.Contains($path)) { $path }
+    }
 }
 
 try {
