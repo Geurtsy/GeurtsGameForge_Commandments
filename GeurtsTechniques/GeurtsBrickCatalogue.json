@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.147",
+  "packageVersion": "0.81.148",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -230,11 +230,11 @@
       "name": "Geurts Game Forge Audio",
       "description": "Game sound playback using built-in Unity audio by default, with owned handles, mixing and reusable authoring. FMOD is optional; listening, device and native-backend acceptance remain separate.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.audio",
-      "version": "0.9.20",
+      "version": "0.9.21",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#995d957d7a2180c1dc570e222de7dfea3ad7fbef",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#57b7e655bd25218fe6d72c70d5d60e9c42acc8f0",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-03T20:31:54Z"
+  "publishedUtc": "2026-12-03T20:46:34Z"
 }
