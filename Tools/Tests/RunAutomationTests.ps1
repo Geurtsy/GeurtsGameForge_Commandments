@@ -1,5 +1,5 @@
 # RunAutomationTests.ps1
-# Version: 0.74.5
+# Version: 0.74.6
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -229,35 +229,53 @@ function New-TestProject([string]$Parent, [string]$Name) {
     return $path
 }
 
-function New-StaticValidationFixture([string]$Parent, [string]$Name) {
-    $path = [IO.Path]::GetFullPath((Join-Path $Parent $Name))
-    if ($path.Length -ge 260) { throw "Static fixture path is $($path.Length) characters (maximum 259): $path" }
-    New-Item -ItemType Directory -Path $path | Out-Null
-    if (-not $script:StaticFixtureFiles) {
-        $script:StaticFixtureFiles = @(& git -C $RepositoryRoot ls-files --cached)
-        if ($LASTEXITCODE -ne 0) { throw 'Unable to enumerate the source fixture inventory.' }
-    }
-    $fixturePrefix = $path + [IO.Path]::DirectorySeparatorChar
+function Copy-StaticValidationFixtureFiles([string]$Source, [string]$Path) {
+    if ($Path.Length -ge 260) { throw "Static fixture path is $($Path.Length) characters (maximum 259): $Path" }
+    New-Item -ItemType Directory -Path $Path | Out-Null
+    $fixturePrefix = $Path + [IO.Path]::DirectorySeparatorChar
     $directories = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($relative in $script:StaticFixtureFiles) {
-        $destination = [IO.Path]::GetFullPath([IO.Path]::Combine($path, $relative))
+        $destination = [IO.Path]::GetFullPath([IO.Path]::Combine($Path, $relative))
         if (-not $destination.StartsWith($fixturePrefix, [StringComparison]::OrdinalIgnoreCase)) { throw "File path escapes the static fixture: $destination" }
         if ($destination.Length -ge 260) { throw "Static fixture file is $($destination.Length) characters (maximum 259): $destination" }
         $directory = [IO.Path]::GetDirectoryName($destination)
         if ($directories.Add($directory)) { [void][IO.Directory]::CreateDirectory($directory) }
-        [IO.File]::Copy([IO.Path]::Combine($RepositoryRoot, $relative), $destination)
+        [IO.File]::Copy([IO.Path]::Combine($Source, $relative), $destination)
     }
+}
+
+function New-StaticValidationSeed([string]$Parent) {
+    $script:StaticFixtureFiles = @(& git -C $RepositoryRoot ls-files --cached)
+    if ($LASTEXITCODE -ne 0) { throw 'Unable to enumerate the source fixture inventory.' }
+    $seed = [IO.Path]::GetFullPath((Join-Path $Parent 'static-fixture-seed'))
+    Copy-StaticValidationFixtureFiles -Source $RepositoryRoot -Path $seed
     $previousPreference = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        $initOutput = @(& git -C $path init --quiet 2>&1)
-        $initExitCode = $LASTEXITCODE
-        $addOutput = @(& git -C $path add --all 2>&1)
-        $addExitCode = $LASTEXITCODE
+        $initOutput = @(& git -C $seed init --quiet --template= 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw "Unable to initialize the static-validation seed repository: $seed. $($initOutput -join ' ')" }
+        $addOutput = @(& git -C $seed add --all 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw "Unable to stage the static-validation seed inventory: $seed. $($addOutput -join ' ')" }
     }
     finally { $ErrorActionPreference = $previousPreference }
-    if ($initExitCode -ne 0) { throw "Unable to initialize a static-validation fixture repository: $path. $($initOutput -join ' ')" }
-    if ($addExitCode -ne 0) { throw "Unable to stage the static-validation fixture inventory: $path. $($addOutput -join ' ')" }
+    return $seed
+}
+
+function New-StaticValidationFixture([string]$Parent, [string]$Name) {
+    if (-not $script:StaticFixtureSeed) {
+        $script:StaticFixtureSeed = New-StaticValidationSeed -Parent $Parent
+    }
+    $path = [IO.Path]::GetFullPath((Join-Path $Parent $Name))
+    Copy-StaticValidationFixtureFiles -Source $script:StaticFixtureSeed -Path $path
+    # Git copies the private seed's index and objects into each fixture.
+    $template = Join-Path $script:StaticFixtureSeed '.git'
+    $previousPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        $initOutput = @(& git -C $path init --quiet "--template=$template" 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw "Unable to initialize a static-validation fixture repository: $path. $($initOutput -join ' ')" }
+    }
+    finally { $ErrorActionPreference = $previousPreference }
     return $path
 }
 
