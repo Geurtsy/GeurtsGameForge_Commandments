@@ -1,4 +1,4 @@
-# Version: 2.0.6
+# Version: 2.0.7
 Set-StrictMode -Version Latest
 $script:ValidatedRegistryManifest = $null
 $script:ValidatedRegistryJson = $null
@@ -140,36 +140,40 @@ function ConvertTo-GeurtsAudienceText {
     $result = New-Object System.Text.StringBuilder
     $sourceLines = New-Object 'System.Collections.Generic.List[int]'
     $lineNumber = 0
+    $lineEndings = [char[]]("`r`n")
 
     # Keep original line endings and literal fenced payloads. Tags must stand alone.
     foreach ($match in [regex]::Matches($Text, '[^\r\n]*(?:\r\n|\n|\r|$)')) {
         if ($match.Length -eq 0) { continue }
         $lineNumber++
-        $line = $match.Value.TrimEnd([char[]]"`r`n")
+        $sourceLine = $match.Value
+        $line = $sourceLine.TrimEnd($lineEndings)
         if ($null -eq $fenceCharacter) {
-            if ($line -cmatch '^<!-- GEURTS-AUDIENCE: ([A-Z-]+) -->$') {
-                if ($fileTagSeen -or $contentSeen -or $null -ne $sectionAudience) {
-                    throw "Line ${lineNumber}: the file audience tag must occur once, before content."
+            if ($line.Contains('<!--')) {
+                if ($line -cmatch '^<!-- GEURTS-AUDIENCE: ([A-Z-]+) -->$') {
+                    if ($fileTagSeen -or $contentSeen -or $null -ne $sectionAudience) {
+                        throw "Line ${lineNumber}: the file audience tag must occur once, before content."
+                    }
+                    $fileAudience = $Matches[1]
+                    if ($fileAudience -cnotin $audiences) { throw "Line ${lineNumber}: unknown audience '$fileAudience'." }
+                    $fileTagSeen = $true
+                    continue
                 }
-                $fileAudience = $Matches[1]
-                if ($fileAudience -cnotin $audiences) { throw "Line ${lineNumber}: unknown audience '$fileAudience'." }
-                $fileTagSeen = $true
-                continue
-            }
-            if ($line -cmatch '^<!-- GEURTS-SECTION:BEGIN ([A-Z-]+) -->$') {
-                if ($null -ne $sectionAudience) { throw "Line ${lineNumber}: audience sections cannot nest." }
-                $sectionAudience = $Matches[1]
-                if ($sectionAudience -cnotin $audiences) { throw "Line ${lineNumber}: unknown audience '$sectionAudience'." }
-                $contentSeen = $true
-                continue
-            }
-            if ($line -ceq '<!-- GEURTS-SECTION:END -->') {
-                if ($null -eq $sectionAudience) { throw "Line ${lineNumber}: section end has no matching begin." }
-                $sectionAudience = $null
-                continue
-            }
-            if ($line -match '<!--\s*GEURTS-(?:AUDIENCE|SECTION)') {
-                throw "Line ${lineNumber}: malformed audience tag."
+                if ($line -cmatch '^<!-- GEURTS-SECTION:BEGIN ([A-Z-]+) -->$') {
+                    if ($null -ne $sectionAudience) { throw "Line ${lineNumber}: audience sections cannot nest." }
+                    $sectionAudience = $Matches[1]
+                    if ($sectionAudience -cnotin $audiences) { throw "Line ${lineNumber}: unknown audience '$sectionAudience'." }
+                    $contentSeen = $true
+                    continue
+                }
+                if ($line -ceq '<!-- GEURTS-SECTION:END -->') {
+                    if ($null -eq $sectionAudience) { throw "Line ${lineNumber}: section end has no matching begin." }
+                    $sectionAudience = $null
+                    continue
+                }
+                if ($line -match '<!--\s*GEURTS-(?:AUDIENCE|SECTION)') {
+                    throw "Line ${lineNumber}: malformed audience tag."
+                }
             }
             if ($line -match '^ {0,3}(`{3,}|~{3,})(.*)$') {
                 $delimiter = $Matches[1]
@@ -193,7 +197,7 @@ function ConvertTo-GeurtsAudienceText {
             ($audience -ceq 'FORGE-DEVELOPMENT-ONLY' -and $Mode -eq 'ForgeDevelopment') -or
             ($audience -ceq 'HUMAN-ONLY' -and $IncludeHuman)
         if ($include) {
-            [void]$result.Append($match.Value)
+            [void]$result.Append($sourceLine)
             [void]$sourceLines.Add($lineNumber)
         }
         else { $skippedLines++ }
