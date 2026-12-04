@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.163",
+  "packageVersion": "0.81.164",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -324,11 +324,11 @@
       "name": "Geurts Game Forge Compatibility",
       "description": "Required independent Editor compatibility core. Reviewed fixes run automatically on startup and package changes for reviewed Editors, including Unity 6000.6.10f1; project pause/status, private originals and project-relative package adoption. No God/vendor/runtime-host dependency; unknown sources and unsupported Editors remain visible.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility",
-      "version": "0.6.5",
+      "version": "0.6.6",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#131fa849f3e670d3be4af294632be193534df047",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [],
@@ -339,11 +339,11 @@
       "name": "Geurts Game Forge Archangels",
       "description": "Optional Editor agent-setup brick for Unity 6000.6.3f1 or newer: saved roles, project guidance and explicit task-request preparation. Requires God 0.44 and its Compatibility prerequisite; no automatic model launch or package update.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.archangels",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#f1ca5369379bdb893f7de7773641217851963e64",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#aa943d04ac852436d8f2d78ac151b4356dcd5cfa",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-04T00:11:15Z"
+  "publishedUtc": "2026-12-04T00:21:57Z"
 }
