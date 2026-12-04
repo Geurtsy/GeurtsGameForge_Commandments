@@ -1,4 +1,4 @@
-# Version: 2.0.3
+# Version: 2.0.4
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
@@ -238,6 +238,28 @@ Always retain this newly introduced requirement.
             $previewFailures[1].StartsWith('linked/secret.md:') -and $previewFailures[2].StartsWith('scoped.md:')) 'Batch preview reports each bad document in the existing stable order'
     }
     finally {
+        [IO.File]::WriteAllBytes($allowedPath, $allowedBytes)
+        [IO.File]::WriteAllBytes($scopedPath, $scopedBytes)
+    }
+    # Non-overlapping faults must still reach the correct independent check.
+    $startupBytes = [IO.File]::ReadAllBytes($entryPath)
+    try {
+        [IO.File]::WriteAllText($entryPath, "<!-- GEURTS-AUDIENCE: AI-READ -->" + [Environment]::NewLine + $entryOriginal +
+            "<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->" + [Environment]::NewLine + "Hidden startup rule." + [Environment]::NewLine +
+            "<!-- GEURTS-SECTION:END -->")
+        [IO.File]::WriteAllText($allowedPath, $sample.Replace('<!-- GEURTS-AUDIENCE: AI-READ -->', ''))
+        [IO.File]::WriteAllText($scopedPath, $scopedText.Replace('## Audio topic', '## Different topic'))
+        $sourceChecks = Get-GeurtsDocumentationSourceChecks -RepositoryRoot $fixture
+        Assert-Audience ($sourceChecks.AudienceFailures.Count -eq 3 -and
+            $sourceChecks.AudienceFailures[0] -ceq 'AGENTS.md: AGENTS.md must remain completely AI-readable.' -and
+            $sourceChecks.AudienceFailures[1] -ceq 'allowed.md: Documentation requires an explicit file audience tag.' -and
+            $sourceChecks.AudienceFailures[2].StartsWith('linked/secret.md:') -and
+            $sourceChecks.PreviewFailures.Count -eq 2 -and
+            $sourceChecks.PreviewFailures[0].StartsWith('linked/secret.md:') -and
+            $sourceChecks.PreviewFailures[1] -ceq 'scoped.md: Missing or duplicate controlled heading: Audio topic') 'Shared source scan keeps audience, startup and preview findings separate'
+    }
+    finally {
+        [IO.File]::WriteAllBytes($entryPath, $startupBytes)
         [IO.File]::WriteAllBytes($allowedPath, $allowedBytes)
         [IO.File]::WriteAllBytes($scopedPath, $scopedBytes)
     }
