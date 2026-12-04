@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.153
+**Version:** 1.17.154
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -691,8 +691,8 @@ GitFlow 0.14.11 runs the shared committed Unity metadata check in its existing W
 ## Automatic Git LFS
 
 **Catalogue ID:** `com.geurts.gameforge.gitlfs`
-**Evidence version:** `0.1.3`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/501ea61b1b20700219b6c4ed70550710cbad7c14/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/501ea61b1b20700219b6c4ed70550710cbad7c14/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/501ea61b1b20700219b6c4ed70550710cbad7c14/Documentation~/AIUsability.md).
+**Evidence version:** `0.1.4`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/28a8149b1a86fc587b42472f22556fd019ea2586/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/28a8149b1a86fc587b42472f22556fd019ea2586/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/28a8149b1a86fc587b42472f22556fd019ea2586/Documentation~/AIUsability.md).
 
 - **Use:** Automatically add exact-file Git LFS rules for new oversized assets while Unity is in Edit Mode.
 - **Prerequisites:** God 0.44.3 or newer, Unity 6000.6.3f1 or newer, both licensed libraries, Git for Windows and Git LFS; existing project checkout. Source access follows the same authenticated private-repository requirement as the other private Forge owners.
@@ -702,7 +702,9 @@ GitFlow 0.14.11 runs the shared committed Unity metadata check in its existing W
 - **Verify:** Check effective attributes, unchanged working-file bytes and unchanged existing staged snapshot; explicitly stage a test asset and inspect its LFS pointer. Read the native recipe and qualification evidence below.
 - **Limits:** Never stages, commits, pushes or rewrites history. Previously staged snapshots require explicit re-addition. Remote upload/quota/account behavior, physical setup-confirmation interaction, other skins/scales, player and non-Windows behavior were not validated.
 
-[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/501ea61b1b20700219b6c4ed70550710cbad7c14/Tools~/Examples/TrackingRecipe.cs) and [current verification](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/501ea61b1b20700219b6c4ed70550710cbad7c14/Documentation~/AIUsabilityValidation.json). Unity 6000.6.3f1 passed 24 Edit Mode tests and Unity 6000.6.10f1 passed 25. Each validated a real LFS pointer in a disposable repository and recorded zero compiler diagnostics across 31 assemblies. The repository check uses one Git subprocess. Median fixture time for that check fell from 233.43 ms to 78.45 ms. [0.1.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/501ea61b1b20700219b6c4ed70550710cbad7c14/Documentation~/History/AIUsabilityValidation-0.1.2.json) retains its original scope.
+[Exact owner recipe](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/28a8149b1a86fc587b42472f22556fd019ea2586/Tools~/Examples/TrackingRecipe.cs) and [0.1.3 verification](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/28a8149b1a86fc587b42472f22556fd019ea2586/Documentation~/History/AIUsabilityValidation-0.1.3.json). Unity 6000.6.3f1 passed 24 Edit Mode tests and Unity 6000.6.10f1 passed 25. Each validated a real LFS pointer in a disposable repository and recorded zero compiler diagnostics across 31 assemblies. The repository check uses one Git subprocess. Median fixture time for that check fell from 233.43 ms to 78.45 ms. [0.1.2 evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/28a8149b1a86fc587b42472f22556fd019ea2586/Documentation~/History/AIUsabilityValidation-0.1.2.json) retains its original scope.
+
+Automatic Git LFS 0.1.4 runs the shared committed Unity metadata check in its existing Windows release job. Both supported Editor fixtures passed 24 Edit Mode tests and 18 native recipe checks, including real LFS staging in disposable repositories. Strict compilation reported zero diagnostics across 31 assemblies per Editor. [0.1.4 verification](https://github.com/Geurtsy/com.geurts.gameforge.gitlfs/blob/28a8149b1a86fc587b42472f22556fd019ea2586/Documentation~/AIUsabilityValidation.json).
 
 ## Review dependencies
 
