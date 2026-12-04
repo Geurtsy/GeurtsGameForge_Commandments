@@ -1,4 +1,4 @@
-# Version: 2.0.4
+# Version: 2.0.5
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
@@ -54,6 +54,7 @@ Shared ending.
     foreach ($invalid in @(
         '<!-- GEURTS-AUDIENCE: UNKNOWN -->',
         '<!-- GEURTS-AUDIENCE: ai-read -->',
+        'Shared prose <!--  geUrts-aUdience: AI-READ -->',
         '<!-- GEURTS-SECTION:BEGIN UNKNOWN -->',
         '<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->',
         '<!-- GEURTS-SECTION:END -->',
