@@ -1,5 +1,5 @@
 # RunAutomationTests.ps1
-# Version: 0.74.6
+# Version: 0.74.7
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -1478,6 +1478,18 @@ Technical design and implementation guidance remains authoritative in `GeurtsGam
         $run = Invoke-StaticValidation -FixtureRoot $fixture
         Assert-True ($run.Code -ne 0 -and $run.Output.Contains('[FAIL] ' + $case.Check)) ('Validator rejects documentation ' + $case.Name + ' regression')
     }
+    $fragmentFixture = New-StaticValidationFixture -Parent $testRoot -Name 'static-technical-fragments'
+    $fragmentPath = Join-Path $fragmentFixture 'GeurtsTechniques/GeurtsTechnicalTechnique.md'
+    $fragmentText = [IO.File]::ReadAllText($fragmentPath)
+    $anchor = '<a id="editor-and-dependency-selection"></a>'
+    $redirect = 'GeurtsUnityTechnique.md#editor-and-dependency-selection'
+    Assert-True ($fragmentText.Contains($anchor) -and $fragmentText.Contains($redirect)) 'Technical fragment fixture changes a real alias and redirect'
+    $fragmentText = $fragmentText.Replace($redirect, 'GeurtsUnityTechnique.md#Editor-And-Dependency-Selection')
+    Write-Utf8 -Path $fragmentPath -Text ($fragmentText + [Environment]::NewLine + $anchor + [Environment]::NewLine)
+    $fragmentRun = Invoke-StaticValidation -FixtureRoot $fragmentFixture
+    Assert-True ($fragmentRun.Code -ne 0 -and $fragmentRun.Output.Contains('[FAIL] Technical topic routing and retained rules') -and
+        $fragmentRun.Output.Contains('Missing or duplicate legacy Technical fragment: editor-and-dependency-selection') -and
+        $fragmentRun.Output.Contains('Dangling legacy Technical redirect: ' + $anchor)) 'Technical fragment validation rejects a duplicate alias and a case-mismatched redirect'
     $licensedFixture = New-StaticValidationFixture -Parent $testRoot -Name 'static-doc-angels-tools'
     $licensedPath = Join-Path $licensedFixture 'GeurtsTechniques/GeurtsBrickCatalogue.json'
     $licensedCatalogue = [IO.File]::ReadAllText($licensedPath) | ConvertFrom-Json

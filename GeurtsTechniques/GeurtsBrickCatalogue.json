@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.183",
+  "packageVersion": "0.81.184",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",

@@ -1,5 +1,5 @@
 # ValidateGeurtsDocumentation.ps1
-# Version: 0.74.7
+# Version: 0.74.8
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -1355,7 +1355,26 @@ try {
         }
         foreach ($anchor in [regex]::Matches($Text, '<a id="([^"]+)"></a>')) { $anchor.Groups[1].Value }
     }
-    $coreFragments = @(& $getFragments $technicalCoreText)
+    # Reuse each target's heading and anchor counts within this validation run.
+    $fragmentCountsByDocument = [System.Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+    $getDocumentFragmentCounts = {
+        param([string]$RelativePath)
+        $counts = $null
+        if (-not $fragmentCountsByDocument.TryGetValue($RelativePath, [ref]$counts)) {
+            $text = if ($RelativePath -ceq $technicalRelative) { $technicalCoreText }
+                else { [IO.File]::ReadAllText((Join-Path $RepositoryRoot $RelativePath)) }
+            # Match the existing case-sensitive PowerShell fragment comparisons.
+            $counts = [System.Collections.Generic.Dictionary[string,int]]::new([StringComparer]::InvariantCulture)
+            foreach ($fragment in (& $getFragments $text)) {
+                $count = 0
+                [void]$counts.TryGetValue($fragment, [ref]$count)
+                $counts[$fragment] = $count + 1
+            }
+            $fragmentCountsByDocument.Add($RelativePath, $counts)
+        }
+        return ,$counts
+    }
+    $coreFragments = & $getDocumentFragmentCounts $technicalRelative
     $legacyFragments = @(
         'geurts-technical-technique', 'purpose', 'manifest-boundary', 'technical-priority-order', 'multiplayer-exception',
         'no-code-module-use-and-code-extensions', 'normal-use-through-the-editor', 'code-remains-a-supported-first-class-path',
@@ -1375,12 +1394,14 @@ try {
         'performance-trade-off-guidance-under-efficiency', 'multiplayer-efficiency-rule', 'definition-of-done-for-ai-created-or-modified-scripts'
     )
     foreach ($id in $legacyFragments) {
-        if (@($coreFragments | Where-Object { $_ -ceq $id }).Count -ne 1) { $topicFailures.Add("Missing or duplicate legacy Technical fragment: $id") | Out-Null }
+        $count = 0
+        if (-not $coreFragments.TryGetValue($id, [ref]$count) -or $count -ne 1) { $topicFailures.Add("Missing or duplicate legacy Technical fragment: $id") | Out-Null }
     }
     foreach ($redirect in [regex]::Matches($technicalCoreText, '<a id="[^"]+"></a>\[[^\]]+\]\((?<Path>[^#)]*)#(?<Id>[^)]+)\)')) {
         $target = $redirect.Groups['Path'].Value
-        $targetText = if ($target.Length) { [IO.File]::ReadAllText((Join-Path (Join-Path $RepositoryRoot 'GeurtsTechniques') $target)) } else { $technicalCoreText }
-        if ($redirect.Groups['Id'].Value -cnotin @(& $getFragments $targetText)) {
+        $targetRelative = if ($target.Length) { 'GeurtsTechniques/' + $target } else { $technicalRelative }
+        $targetFragments = & $getDocumentFragmentCounts $targetRelative
+        if (-not $targetFragments.ContainsKey($redirect.Groups['Id'].Value)) {
             $topicFailures.Add("Dangling legacy Technical redirect: $($redirect.Value)") | Out-Null
         }
     }
@@ -2165,10 +2186,10 @@ try {
     foreach ($route in $ownerRoutes) {
         $consumerText = [IO.File]::ReadAllText((Join-Path $RepositoryRoot $route.Consumer))
         $ownerRelative = 'GeurtsTechniques/' + $route.Owner
-        $ownerText = [IO.File]::ReadAllText((Join-Path $RepositoryRoot $ownerRelative))
+        $ownerFragments = & $getDocumentFragmentCounts $ownerRelative
         $link = $(if ($route.Consumer.StartsWith('GeurtsTechniques/')) { $route.Owner } else { $ownerRelative }) + '#' + $route.Fragment
         if (-not $consumerText.Contains('](' + $link + ')') -or $ownerRelative -cnotin $registrySet -or
-            $route.Fragment -cnotin @(& $getFragments $ownerText)) {
+            -not $ownerFragments.ContainsKey($route.Fragment)) {
             $ownerRouteFailures.Add($route.Consumer + ' must route to the registered owner section ' + $link) | Out-Null
         }
     }
