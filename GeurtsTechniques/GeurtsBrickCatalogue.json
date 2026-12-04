@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.184",
+  "packageVersion": "0.81.185",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -299,11 +299,11 @@
       "name": "Geurts Game Forge GitFlow",
       "description": "Commit saved local changes before queue submission, run strict serialized integration, validate with locally prepared Unity dependencies, and inspect queue status. Scoped submissions preserve unrelated work; publisher startup and Forge installation remain explicit.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow",
-      "version": "0.14.11",
+      "version": "0.14.12",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#7593b6445509e609ca6c00b0e1feb76fa1bc3890",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#7487aead373dbc6b668ec1326955bd8c51644a2e",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-04T05:32:52Z"
+  "publishedUtc": "2026-12-04T06:18:28Z"
 }
