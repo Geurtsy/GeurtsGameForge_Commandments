@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.169",
+  "packageVersion": "0.81.170",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -276,11 +276,11 @@
       "name": "Geurts Game Forge Object Pooling",
       "description": "Reusable prefab pooling with bounded growth, prewarming, generation-bound leases and explicit reset/return ownership. Game adapters retain responsibility for their object lifetimes.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling",
-      "version": "0.9.9",
+      "version": "0.9.10",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#63306392db1d282307ee90db9f5e6d75a3ee470e",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#320579f5497e38a1e2f295e90e66091fb3106746",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-04T01:36:49Z"
+  "publishedUtc": "2026-12-04T02:00:55Z"
 }
