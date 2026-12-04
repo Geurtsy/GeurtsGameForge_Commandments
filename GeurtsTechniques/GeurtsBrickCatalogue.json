@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.194",
+  "packageVersion": "0.81.195",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -297,13 +297,13 @@
     {
       "id": "com.geurts.gameforge.gitflow",
       "name": "Geurts Game Forge GitFlow",
-      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work, and publisher startup remains explicit.",
+      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. Explicit publisher startup can keep a separate local main worktree current.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow",
-      "version": "0.16.3",
+      "version": "0.17.0",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#2a719eaa8330d2d168e7a00596f29d23c7c39629",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a07d5404e1f57d7e1f00f90ae764045317d5a1b7",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-04T18:29:58Z"
+  "publishedUtc": "2026-12-04T19:25:44Z"
 }
