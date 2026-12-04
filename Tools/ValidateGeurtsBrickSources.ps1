@@ -1,4 +1,4 @@
-# Version: 1.2.5
+# Version: 1.2.6
 <#
 .SYNOPSIS
 Checks committed Unity package metadata and released catalogue source declarations.
@@ -320,6 +320,80 @@ function Get-GeurtsMultiplayerDeclarationIssues([string]$Root, [string]$Commit, 
     }
 }
 
+# An owner check reads one checkout at a fixed revision and shares only the read-only catalogue and origin mapping.
+function Get-GeurtsBrickSourceCheck($Brick, $Catalogue, [hashtable]$Repositories) {
+    $commit = $null
+    $entryIssues = @()
+    try {
+        if ($brick.sourceKind -cne 'git') { throw 'Released installation source is not Git.' }
+        $pin = Get-GeurtsPinnedSource $brick.source
+        $sourceRoot = $repositories[$pin.Repository]
+        if (-not $sourceRoot) { throw "Missing owning source checkout for $($pin.Repository)." }
+        $commit = Invoke-GeurtsGitRead $sourceRoot @('rev-parse', '--verify', ($pin.Ref + '^{commit}'))
+        if ($pin.Ref -match '^[a-fA-F0-9]{40}$' -and $commit -cne $pin.Ref.ToLowerInvariant()) { throw 'Resolved commit differs from the exact source pin.' }
+        foreach ($file in @('package.json', 'ForgeCapabilities.json')) {
+            $logicalPath = [System.IO.Path]::GetFullPath((Join-Path $sourceRoot ($pin.Prefix + $file)))
+            if ($logicalPath.Length -ge 260) { throw "Manifest path is $($logicalPath.Length) characters (maximum 259): $logicalPath" }
+        }
+        $declarations = Get-GeurtsPinnedDeclarations $sourceRoot $commit $pin.Prefix
+        $package = $declarations.Package
+        $capabilities = $declarations.Capabilities
+        $entryIssues = @(Get-GeurtsBrickSourceIssues $brick $package $capabilities $catalogue) + @(Get-GeurtsMetadataIssues $sourceRoot $commit $pin.Prefix)
+        # God reads this extra declaration when reviewing Multiplayer's bundled-transport releases.
+        if ($brick.id -ceq 'com.geurts.gameforge.multiplayer' -and [version]$brick.version -ge [version]'0.5.0') {
+            $entryIssues += @(Get-GeurtsMultiplayerDeclarationIssues $sourceRoot $commit $pin.Prefix $brick.version)
+        }
+        if (-not $entryIssues.Count) {
+            # Operations can share a provider file. Reuse its pinned source text within this package.
+            $operationSources = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+            foreach ($operation in @($capabilities.operations)) {
+                $logicalPath = [System.IO.Path]::GetFullPath((Join-Path $sourceRoot ($pin.Prefix + $operation.source)))
+                if ($logicalPath.Length -ge 260) { throw "Operation source path is $($logicalPath.Length) characters (maximum 259): $logicalPath" }
+                if (-not $operationSources.ContainsKey($operation.source)) {
+                    $operationSources.Add($operation.source, (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + $operation.source))))
+                }
+                $code = $operationSources[$operation.source]
+                if (-not $code.Contains([string]$operation.symbol)) { throw "Capability operation symbol is absent from its pinned source: $($operation.id)." }
+            }
+        }
+    }
+    catch { $entryIssues = @($_.Exception.Message) }
+    [pscustomobject]@{ id = $brick.id; version = $brick.version; source = $brick.source; commit = $commit; passed = ($entryIssues.Count -eq 0); issues = $entryIssues }
+}
+
+function Get-GeurtsCatalogueSourceChecks([object[]]$Released, $Catalogue, [hashtable]$Repositories) {
+    # Bound concurrent Git work and keep the report in catalogue order on both Windows PowerShell and PowerShell 7.
+    $pool = [runspacefactory]::CreateRunspacePool(1, [Math]::Min(4, $Released.Count))
+    $pending = [System.Collections.Generic.List[object]]::new()
+    try {
+        $pool.Open()
+        $checkOwner = {
+            param($ValidatorPath, $Brick, $Catalogue, $Repositories)
+            . $ValidatorPath
+            Get-GeurtsBrickSourceCheck $Brick $Catalogue $Repositories
+        }
+        foreach ($brick in $Released) {
+            $pipeline = [powershell]::Create()
+            $work = [pscustomobject]@{ Pipeline = $pipeline; Handle = $null; Brick = $brick }
+            $pending.Add($work)
+            $pipeline.RunspacePool = $pool
+            $null = $pipeline.AddScript($checkOwner.ToString()).AddArgument($PSCommandPath).AddArgument($brick).AddArgument($Catalogue).AddArgument($Repositories)
+            $work.Handle = $pipeline.BeginInvoke()
+        }
+        foreach ($work in $pending) {
+            $result = $work.Pipeline.EndInvoke($work.Handle)
+            if ($work.Pipeline.HadErrors -or $result.Count -ne 1 -or $result[0].id -cne $work.Brick.id) {
+                throw "No complete committed-source result for $($work.Brick.id)."
+            }
+            $result[0]
+        }
+    }
+    finally {
+        foreach ($work in $pending) { $work.Pipeline.Dispose() }
+        $pool.Dispose()
+    }
+}
+
 # Dot-sourcing exposes the pure comparison and Git reader for isolated regression tests only.
 if ($MyInvocation.InvocationName -eq '.') { return }
 
@@ -357,45 +431,9 @@ try {
             if ($repositories.ContainsKey($identity)) { throw "Duplicate checkout for $identity." }
             $repositories[$identity] = $fullRoot
         }
-        foreach ($brick in $released) {
-            $commit = $null
-            $entryIssues = @()
-            try {
-                if ($brick.sourceKind -cne 'git') { throw 'Released installation source is not Git.' }
-                $pin = Get-GeurtsPinnedSource $brick.source
-                $sourceRoot = $repositories[$pin.Repository]
-                if (-not $sourceRoot) { throw "Missing owning source checkout for $($pin.Repository)." }
-                $commit = Invoke-GeurtsGitRead $sourceRoot @('rev-parse', '--verify', ($pin.Ref + '^{commit}'))
-                if ($pin.Ref -match '^[a-fA-F0-9]{40}$' -and $commit -cne $pin.Ref.ToLowerInvariant()) { throw 'Resolved commit differs from the exact source pin.' }
-                foreach ($file in @('package.json', 'ForgeCapabilities.json')) {
-                    $logicalPath = [System.IO.Path]::GetFullPath((Join-Path $sourceRoot ($pin.Prefix + $file)))
-                    if ($logicalPath.Length -ge 260) { throw "Manifest path is $($logicalPath.Length) characters (maximum 259): $logicalPath" }
-                }
-                $declarations = Get-GeurtsPinnedDeclarations $sourceRoot $commit $pin.Prefix
-                $package = $declarations.Package
-                $capabilities = $declarations.Capabilities
-                $entryIssues = @(Get-GeurtsBrickSourceIssues $brick $package $capabilities $catalogue) + @(Get-GeurtsMetadataIssues $sourceRoot $commit $pin.Prefix)
-                # God reads this extra declaration when reviewing Multiplayer's bundled-transport releases.
-                if ($brick.id -ceq 'com.geurts.gameforge.multiplayer' -and [version]$brick.version -ge [version]'0.5.0') {
-                    $entryIssues += @(Get-GeurtsMultiplayerDeclarationIssues $sourceRoot $commit $pin.Prefix $brick.version)
-                }
-                if (-not $entryIssues.Count) {
-                    # Operations can share a provider file. Reuse its pinned source text within this package.
-                    $operationSources = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-                    foreach ($operation in @($capabilities.operations)) {
-                        $logicalPath = [System.IO.Path]::GetFullPath((Join-Path $sourceRoot ($pin.Prefix + $operation.source)))
-                        if ($logicalPath.Length -ge 260) { throw "Operation source path is $($logicalPath.Length) characters (maximum 259): $logicalPath" }
-                        if (-not $operationSources.ContainsKey($operation.source)) {
-                            $operationSources.Add($operation.source, (Invoke-GeurtsGitRead $sourceRoot @('show', ($commit + ':' + $pin.Prefix + $operation.source))))
-                        }
-                        $code = $operationSources[$operation.source]
-                        if (-not $code.Contains([string]$operation.symbol)) { throw "Capability operation symbol is absent from its pinned source: $($operation.id)." }
-                    }
-                }
-            }
-            catch { $entryIssues = @($_.Exception.Message) }
-            foreach ($issue in $entryIssues) { $failures.Add("$($brick.id): $issue") }
-            $checks.Add([pscustomobject]@{ id = $brick.id; version = $brick.version; source = $brick.source; commit = $commit; passed = ($entryIssues.Count -eq 0); issues = $entryIssues })
+        foreach ($check in @(Get-GeurtsCatalogueSourceChecks $released $catalogue $repositories)) {
+            foreach ($issue in $check.issues) { $failures.Add("$($check.id): $issue") }
+            $checks.Add($check)
         }
     }
 }

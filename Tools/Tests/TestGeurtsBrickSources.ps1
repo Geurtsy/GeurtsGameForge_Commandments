@@ -1,4 +1,4 @@
-# Version: 1.2.5
+# Version: 1.2.6
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -221,6 +221,7 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $fixture 'god/Editor/Provider.cs'), 'Uncommitted source without the claimed provider must not be read.')
     $check = Invoke-FixtureGate $sourceRoots
     Assert-Source ($check.Code -eq 0 -and $check.Result.status -ceq 'VALID' -and $check.Result.checks.Count -eq 2) 'CLI validates exact pinned commits including a nested package'
+    Assert-Source ($check.Result.checks[0].id -ceq $entries[0].id -and $check.Result.checks[1].id -ceq $entries[1].id) 'Concurrent checks report in catalogue order'
     Assert-Source ((Get-FileHash -LiteralPath $workingPackage).Hash -ceq $workingHash) 'CLI preserves uncommitted checkout files'
     $nestedRoot = $sourceRoots[1]
     $goodNestedSource = $entries[1].source
@@ -238,6 +239,8 @@ try {
     Write-SourceFixture $workingPackage $sample
     $check = Invoke-FixtureGate $sourceRoots
     Assert-Source ($check.Code -ne 0 -and [bool]($check.Result.failures -match '6000\.6\.3b99.*below the shared floor')) 'A valid worktree cannot mask a below-floor pinned package'
+    Assert-Source ($check.Result.checks.Count -eq 2 -and $check.Result.checks[0].passed -eq $true -and
+        $check.Result.checks[1].passed -eq $false -and $check.Result.checks[1].id -ceq $entries[1].id) 'An invalid owner retains its finding beside an independent valid owner'
     Invoke-GeurtsGitRead $nestedRoot @('reset', '--hard', $goodNestedCommit) | Out-Null
     $entries[1].source = $goodNestedSource
     Write-SourceFixture $fixtureCataloguePath $fixtureCatalogue
