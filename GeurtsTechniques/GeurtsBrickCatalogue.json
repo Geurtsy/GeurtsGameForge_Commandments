@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.198",
+  "packageVersion": "0.81.199",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -297,13 +297,13 @@
     {
       "id": "com.geurts.gameforge.gitflow",
       "name": "Geurts Game Forge GitFlow",
-      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations. A configured publisher can follow updates to a selected Codex desktop package.",
+      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations. Publisher polls reuse verified integrated controls. A configured publisher can follow updates to a selected Codex desktop package.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow",
-      "version": "0.19.0",
+      "version": "0.19.1",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#66a6fe1621aac6277cbd07358b42e9fc751ac3ea",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#bc1e66d46a13dd246811c965cccb655f3c35575d",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-04T21:18:36Z"
+  "publishedUtc": "2026-12-04T21:43:34Z"
 }
