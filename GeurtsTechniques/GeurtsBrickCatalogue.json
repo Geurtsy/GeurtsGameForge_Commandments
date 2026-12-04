@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.200",
+  "packageVersion": "0.81.201",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -297,13 +297,13 @@
     {
       "id": "com.geurts.gameforge.gitflow",
       "name": "Geurts Game Forge GitFlow",
-      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations, including after a rejected lease release. Publisher polls reuse verified integrated controls. A configured publisher can follow updates to a selected Codex desktop package.",
+      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations, including after a rejected lease release. Publisher polls reuse verified integrated controls. Recent verified lease writes defer standalone heartbeats. A configured publisher can follow updates to a selected Codex desktop package.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow",
-      "version": "0.19.2",
+      "version": "0.19.3",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#0c89bc39c8dec9a5bf73c760bfa5da8b8bc03a46",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#86572aa5a6e598682353105d6bcd281e27b94a70",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-04T22:46:32Z"
+  "publishedUtc": "2026-12-04T23:05:41Z"
 }
