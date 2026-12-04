@@ -1,4 +1,4 @@
-# Version: 2.0.5
+# Version: 2.0.6
 Set-StrictMode -Version Latest
 $script:ValidatedRegistryManifest = $null
 $script:ValidatedRegistryJson = $null
@@ -238,15 +238,15 @@ function Read-GeurtsAudienceDocument {
     $registry = Read-GeurtsDocumentationRegistry -RepositoryRoot $root
     $record = @($registry.files | Where-Object { $_.path -ceq $relative })
     if ($record.Count -ne 1) { throw "Document is not registered in this package: $relative" }
-    Read-GeurtsRegisteredDocument -Root $root -Registry $registry -Record $record[0] -Mode $Mode -IncludeHuman:$IncludeHuman -Sections $Sections -Preview:$Preview
-}
-
-# Read only a document selected from the locally validated registry.
-function Read-GeurtsRegisteredDocument {
-    param([string]$Root, $Registry, $Record, [string]$Mode, [switch]$IncludeHuman, [string[]]$Sections, [switch]$Preview)
-    $relative = $Record.path
     $text = [System.IO.File]::ReadAllText((Get-GeurtsLocalPackageFile $root $relative))
     $audienceRead = ConvertTo-GeurtsAudienceText -Text $text -Mode $Mode -IncludeHuman:$IncludeHuman
+    Get-GeurtsRegisteredDocumentResult -Registry $registry -Record $record[0] -Text $text -AudienceRead $audienceRead -Sections $Sections -Preview:$Preview
+}
+
+# Resolve section boundaries from the same source used by the audience parser.
+function Get-GeurtsRegisteredDocumentResult {
+    param($Registry, $Record, [AllowEmptyString()][string]$Text, $AudienceRead, [string[]]$Sections, [switch]$Preview)
+    $relative = $Record.path
     if ($relative -ceq 'AGENTS.md' -and $audienceRead.SkippedLines -gt 0) { throw 'AGENTS.md must be read in full; startup rules cannot be audience-filtered.' }
     $sectionRead = Select-GeurtsDocumentSections -SectionRecords @($registry.controlledSections) -Document $relative -Source $text -Content $audienceRead.Content -SourceLines $audienceRead.SourceLines -Sections $Sections -Preview:$Preview
     [pscustomobject]@{
@@ -268,23 +268,57 @@ function Read-GeurtsRegisteredDocument {
     }
 }
 
-# Report invalid previews in one source pass while reusing one validated registry.
-function Get-GeurtsDocumentationPreviewFailures {
+# Check audience syntax and metadata-only previews from one read of each registered Markdown file.
+function Get-GeurtsDocumentationSourceChecks {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$RepositoryRoot)
     $root = [System.IO.Path]::GetFullPath($RepositoryRoot)
     $registry = Read-GeurtsDocumentationRegistry -RepositoryRoot $root
     $documents = @($registry.files | Where-Object { $_.path.EndsWith('.md') } | Sort-Object path)
+    $audienceFailures = [System.Collections.Generic.List[string]]::new()
+    $previewFailures = [System.Collections.Generic.List[string]]::new()
     foreach ($record in $documents) {
+        $relative = $record.path
         try {
-            $null = Get-GeurtsDocumentationPath $record.path
-            $preview = Read-GeurtsRegisteredDocument -Root $root -Registry $registry -Record $record -Mode ForgeDevelopment -IncludeHuman -Preview
+            $null = Get-GeurtsDocumentationPath $relative
+            $source = [System.IO.File]::ReadAllText((Get-GeurtsLocalPackageFile $root $relative))
+            # Audience and fence syntax is checked before mode filtering decides which lines to return.
+            $audienceRead = ConvertTo-GeurtsAudienceText -Text $source -Mode ForgeDevelopment -IncludeHuman
+        }
+        catch {
+            $failure = "$($relative): $($_.Exception.Message)"
+            $audienceFailures.Add($failure)
+            $previewFailures.Add($failure)
+            continue
+        }
+
+        if (-not $relative.StartsWith('Tools/AIAgentInstructionTemplates/') -and -not $audienceRead.HasFileTag) {
+            $audienceFailures.Add("$($relative): Documentation requires an explicit file audience tag.")
+        }
+        elseif ($relative -ieq 'AGENTS.md') {
+            # Startup rules must remain visible in GameUse, the most restrictive mode.
+            $startupRead = ConvertTo-GeurtsAudienceText -Text $source -Mode GameUse
+            if ($startupRead.FileAudience -cne 'AI-READ' -or $startupRead.SkippedLines -gt 0) {
+                $audienceFailures.Add("$($relative): AGENTS.md must remain completely AI-readable.")
+            }
+        }
+
+        try {
+            $preview = Get-GeurtsRegisteredDocumentResult -Registry $registry -Record $record -Text $source -AudienceRead $audienceRead -Preview
             if (-not $preview.PreviewOnly -or $preview.Content.Length -ne 0 -or $preview.ReturnedCharacters -ne 0) {
                 throw 'Preview must return metadata only.'
             }
         }
-        catch { "$($record.path): $($_.Exception.Message)" }
+        catch { $previewFailures.Add("$($relative): $($_.Exception.Message)") }
     }
+    [pscustomobject]@{ AudienceFailures = $audienceFailures.ToArray(); PreviewFailures = $previewFailures.ToArray() }
+}
+
+# Keep the preview-only failure stream available to existing callers.
+function Get-GeurtsDocumentationPreviewFailures {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$RepositoryRoot)
+    (Get-GeurtsDocumentationSourceChecks -RepositoryRoot $RepositoryRoot).PreviewFailures
 }
 
 # Scan top-level H1/H2 boundaries in the source; H3-H6 remain within their parent.
@@ -423,4 +457,4 @@ function Select-GeurtsDocumentSections {
     }
 }
 
-Export-ModuleMember -Function ConvertTo-GeurtsAudienceText, Read-GeurtsAudienceDocument, Read-GeurtsDocumentationRegistry, Get-GeurtsDocumentationPreviewFailures
+Export-ModuleMember -Function ConvertTo-GeurtsAudienceText, Read-GeurtsAudienceDocument, Read-GeurtsDocumentationRegistry, Get-GeurtsDocumentationPreviewFailures, Get-GeurtsDocumentationSourceChecks

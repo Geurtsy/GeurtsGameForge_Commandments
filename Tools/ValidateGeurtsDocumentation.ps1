@@ -1,5 +1,5 @@
 # ValidateGeurtsDocumentation.ps1
-# Version: 0.74.6
+# Version: 0.74.7
 [CmdletBinding()]
 param(
     [string]$RepositoryRoot,
@@ -239,23 +239,8 @@ try {
     foreach ($trackedPath in $trackedPaths) {
         if (-not $trackedSet.Add([string]$trackedPath)) { $trackedInventoryFailures.Add("duplicate Git path '$trackedPath'") | Out-Null }
     }
-    $audienceFailures = New-Object System.Collections.Generic.List[string]
-    foreach ($relative in @($listedRecords.Path | Where-Object { $_.EndsWith('.md') } | Sort-Object -Unique)) {
-        try {
-            $sourceText = [System.IO.File]::ReadAllText((Join-Path $RepositoryRoot $relative))
-            foreach ($mode in @('GameUse', 'ForgeDevelopment')) {
-                $filtered = ConvertTo-GeurtsAudienceText -Text $sourceText -Mode $mode
-                if (-not $relative.StartsWith('Tools/AIAgentInstructionTemplates/') -and -not $filtered.HasFileTag) {
-                    throw 'Documentation requires an explicit file audience tag.'
-                }
-                if ($relative -in @('AGENTS.md') -and
-                    ($filtered.FileAudience -cne 'AI-READ' -or $filtered.SkippedLines -gt 0)) {
-                    throw 'AGENTS.md must remain completely AI-readable.'
-                }
-            }
-        }
-        catch { $audienceFailures.Add("${relative}: $($_.Exception.Message)") | Out-Null }
-    }
+    $documentationChecks = Get-GeurtsDocumentationSourceChecks -RepositoryRoot $RepositoryRoot
+    $audienceFailures = $documentationChecks.AudienceFailures
     Add-Check "Documentation audience tags" ($audienceFailures.Count -eq 0) $(if ($audienceFailures.Count) { $audienceFailures -join '; ' } else { 'Audience tags are valid in both modes; bootstrap rules and literal templates remain readable.' })
 
     $sectionFailures = New-Object 'System.Collections.Generic.List[string]'
@@ -264,7 +249,7 @@ try {
         'It never counts as reading the rules', 'Changelogs and historical release summaries are never mandatory routine reading')) {
         if (-not $manifestText.Contains($rule)) { $sectionFailures.Add("Missing efficient-reading boundary: $rule") | Out-Null }
     }
-    foreach ($failure in @(Get-GeurtsDocumentationPreviewFailures -RepositoryRoot $RepositoryRoot)) {
+    foreach ($failure in $documentationChecks.PreviewFailures) {
         $sectionFailures.Add($failure) | Out-Null
     }
     Add-Check 'Controlled section registry and preview' ($sectionFailures.Count -eq 0) $(if ($sectionFailures.Count) { $sectionFailures -join '; ' } else { 'Every controlled heading resolves uniquely in registered, non-protected Markdown; previews contain no document text and new untabled rules remain required.' })
