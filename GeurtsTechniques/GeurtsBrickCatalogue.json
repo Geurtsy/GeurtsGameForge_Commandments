@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.214",
+  "packageVersion": "0.81.215",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -297,13 +297,13 @@
     {
       "id": "com.geurts.gameforge.gitflow",
       "name": "Geurts Game Forge GitFlow",
-      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations, including after a rejected lease release. Publisher polls reuse verified integrated controls. Recent verified lease writes defer standalone heartbeats. Local sync reuses validated path metadata. Standalone heartbeat writes have a bounded 75-second allowance. An already-current publisher checkout skips an extra pull. Local checkout sync reads main and the recent delivery receipt together. Local HEAD checks read the ref, commit and Git directory together. Large checkout preservation scans use up to four workers. Full compiler qualification requests eight on hosts with at least 16 available logical CPUs and a supported stable qualifier. Idle polling checks the queue and local main against one ref advertisement. Atomic publication verifies the lease child and each target together. Published gate artifacts are read in bounded Git batches and checked by digest. Raw artifact blobs for a control commit are written together. Atomic publish preflight uses known exact sources and checks distinct stores once. A configured publisher can follow updates to a selected Codex desktop package.",
+      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations, including after a rejected lease release. Publisher polls reuse verified integrated controls. Recent verified lease writes defer standalone heartbeats. Local sync reuses validated path metadata. Standalone heartbeat writes have a bounded 75-second allowance. An already-current publisher checkout skips an extra pull. Local checkout sync reads main and the recent delivery receipt together. Local HEAD checks read the ref, commit and Git directory together. Large checkout preservation scans use up to four workers. Full compiler qualification requests eight on hosts with at least 16 available logical CPUs and a supported stable qualifier. Idle polling checks the queue and local main against one ref advertisement. Atomic publication verifies the lease child and each target together. Published gate artifacts are read in bounded Git batches and checked by digest. Raw artifact blobs for a control commit are written together. Atomic publish preflight uses known exact sources and checks distinct stores once. Local synchronization reads checkout identity and HEAD together and rechecks identity around fast-forward. A configured publisher can follow updates to a selected Codex desktop package.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow",
-      "version": "0.19.15",
+      "version": "0.19.16",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#05a4fb7b245c05756e682db2728e80cf44f04140",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#042f8a3b118d92f3ad04ab7f08f72ecf1419bb16",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-05T05:20:59Z"
+  "publishedUtc": "2026-12-05T05:42:29Z"
 }
