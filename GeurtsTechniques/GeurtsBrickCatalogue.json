@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.205",
+  "packageVersion": "0.81.206",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -297,13 +297,13 @@
     {
       "id": "com.geurts.gameforge.gitflow",
       "name": "Geurts Game Forge GitFlow",
-      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations, including after a rejected lease release. Publisher polls reuse verified integrated controls. Recent verified lease writes defer standalone heartbeats. Local sync reuses validated path metadata. Standalone heartbeat writes have a bounded 75-second allowance. An already-current publisher checkout skips an extra pull. Local checkout sync reads main and the recent delivery receipt together. A configured publisher can follow updates to a selected Codex desktop package.",
+      "description": "Commit saved local changes, verify new Unity publisher setup, and run strict queued integration. Recover native C# metadata before the final checks. Scoped submissions preserve unrelated work. First-time Unity publisher setup installs required local main protection. A separate local main worktree can follow verified integrations, including after a rejected lease release. Publisher polls reuse verified integrated controls. Recent verified lease writes defer standalone heartbeats. Local sync reuses validated path metadata. Standalone heartbeat writes have a bounded 75-second allowance. An already-current publisher checkout skips an extra pull. Local checkout sync reads main and the recent delivery receipt together. Local HEAD checks read the ref, commit and Git directory together. A configured publisher can follow updates to a selected Codex desktop package.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow",
-      "version": "0.19.7",
+      "version": "0.19.8",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#2539fa77e4ef39e0431a321b1156e1bd6f3a367e",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#3ab164c35fbf98e320842b124723660951789c53",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [
@@ -383,5 +383,5 @@
       ]
     }
   ],
-  "publishedUtc": "2026-12-05T00:55:50Z"
+  "publishedUtc": "2026-12-05T01:32:01Z"
 }
