@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "packageVersion": "0.81.259",
+  "packageVersion": "0.81.260",
   "bricks": [
     {
       "id": "com.geurts.gameforge.bigbang",
@@ -324,11 +324,11 @@
       "name": "Geurts Game Forge Compatibility",
       "description": "Required independent Editor compatibility core. Reviewed fixes run automatically on startup and package changes for reviewed Editors, including Unity 6000.6.10f1; project pause/status, private originals and project-relative package adoption. No God/vendor/runtime-host dependency; unknown sources and unsupported Editors remain visible. Licensed source rollback works with private backups on a separate Windows drive.",
       "website": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility",
-      "version": "0.6.8",
+      "version": "0.6.10",
       "released": true,
       "developmentOnly": false,
       "sourceKind": "git",
-      "source": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#6b6d66a786b30d803c4e1782e2a3ce201711695d",
+      "source": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#39467493754bb6d44f454a57ee2ceb0c750bea2d",
       "minimumUnity": "6000.6",
       "maximumUnity": "",
       "requiredTools": [],
