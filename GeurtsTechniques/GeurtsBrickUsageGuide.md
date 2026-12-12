@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.237
+**Version:** 1.17.238
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -666,8 +666,8 @@ Object Pooling 0.9.11 skips repeated start checks once each leased particle syst
 ## GitFlow
 
 **Catalogue ID:** `com.geurts.gameforge.gitflow`
-**Evidence version:** `0.20.19`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/75bf6e6410a309510844590518e85fc2c58017da/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/75bf6e6410a309510844590518e85fc2c58017da/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/75bf6e6410a309510844590518e85fc2c58017da/Documentation~/AIUsability.md).
+**Evidence version:** `0.20.20`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/7c527091262517937421747f05a2c3010e7551f5/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/7c527091262517937421747f05a2c3010e7551f5/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/7c527091262517937421747f05a2c3010e7551f5/Documentation~/AIUsability.md).
 
 - **Use:** Commit saved local changes before queue submission by default; configure/start a strict publisher and inspect every modern queue item/status. Scoped submissions retain unrelated staging and working edits. Legacy viewing stays separate and read-only.
 - **Prerequisites:** God minimum 0.44.4, licensed Odin Inspector/Quantum Console, Git for Windows and explicit native Python 3.10+. The independent Compatibility prerequisite comes through God; the owner's exact Editor/dependency preparation and compiler evidence remain mandatory. Local Codex/sign-in is required only for optional model/repair functions.
@@ -677,6 +677,10 @@ Object Pooling 0.9.11 skips repeated start checks once each leased particle syst
 - **Lifecycle/settings:** Explicit configure/stopped-owner adoption preserves the complete Python module family and owning native adapter under the publisher workspace. The process/serve CLI forwards into that reviewed copy before ownership, retaining the same PID, so package-cache removal does not erase active repair imports. No automatic Update/adoption/cleanup is introduced. God-owned preferences retain paths/model/effort/scope. Opening and ordinary repaint stay offline. Opted-in live reads serialize with actions and end on view teardown; cancel/close never stops the independent publisher or undoes dispatched writes. Start/resume checks the reviewed configuration identity under the existing guard. Forge/content updates remain manual.
 - **Verify:** Read target, UTC, coverage, source/candidate, required checks and receipt/pull scope. The panel compares queue identities across pages and reports drift as partial. Windows process lifetime rejects stale/reused PIDs; it does not prove shared ownership or lease expiry. Preserve uncertain outcomes rather than retrying writes blindly.
 - **Limits:** Modern inspection supports public/private HTTPS and absolute local remotes. Private reads use the selected repository's saved Git credential helper noninteractively; credentials stay in scoped child-process memory and HTTP redirects are disabled. SSH transport, legacy migration and arbitrary native identity adapters remain unsupported. The real local-Codex disposable workspace-write correction and independent read-only review passed; this does not certify live game repair. Physical multi-machine/real lease soak and whole-game/player graphs remain unverified. Rendered and physical checks were not performed; current Commandments prohibit rendered checks. Publication installs nothing in a consumer.
+
+GitFlow 0.20.20 keeps empty Windows Unity directory-monitor files at a package root from triggering a prepared-package inventory failure. [Exact release evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/7c527091262517937421747f05a2c3010e7551f5/Documentation~/AIUsabilityValidation.json).
+
+## GitFlow release history
 
 GitFlow 0.20.19 explains why a proposed processor root is unusable and returns an available short alternative when one can be verified. [Exact release evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/75bf6e6410a309510844590518e85fc2c58017da/Documentation~/AIUsabilityValidation.json).
 
