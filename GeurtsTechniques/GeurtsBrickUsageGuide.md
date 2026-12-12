@@ -1,7 +1,7 @@
 <!-- GEURTS-AUDIENCE: AI-READ -->
 # Geurts Brick AI Usage Guide
 
-**Version:** 1.17.240
+**Version:** 1.17.241
 **Audience:** AI agents only
 **Required package path:** `GeurtsTechniques/GeurtsBrickUsageGuide.md`
 
@@ -666,8 +666,8 @@ Object Pooling 0.9.11 skips repeated start checks once each leased particle syst
 ## GitFlow
 
 **Catalogue ID:** `com.geurts.gameforge.gitflow`
-**Evidence version:** `0.21.0`
-**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/22fbfdfe270f6a6ac36a6885662071cc74b1034d/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/22fbfdfe270f6a6ac36a6885662071cc74b1034d/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/22fbfdfe270f6a6ac36a6885662071cc74b1034d/Documentation~/AIUsability.md).
+**Evidence version:** `0.21.1`
+**Source:** [package manifest](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/f703ad3f4b5819a582d703203e8270929f3a6d37/package.json), [capabilities](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/f703ad3f4b5819a582d703203e8270929f3a6d37/ForgeCapabilities.json), [owner usage](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/f703ad3f4b5819a582d703203e8270929f3a6d37/Documentation~/AIUsability.md).
 
 - **Use:** Commit saved local changes before queue submission by default; configure/start a strict publisher and inspect every modern queue item/status. Scoped submissions retain unrelated staging and working edits. Legacy viewing stays separate and read-only.
 - **Prerequisites:** God minimum 0.44.4, licensed Odin Inspector/Quantum Console, Git for Windows and explicit native Python 3.10+. The independent Compatibility prerequisite comes through God; the owner's exact Editor/dependency preparation and compiler evidence remain mandatory. Local Codex/sign-in is required only for optional model/repair functions.
@@ -678,9 +678,11 @@ Object Pooling 0.9.11 skips repeated start checks once each leased particle syst
 - **Verify:** Read target, UTC, coverage, source/candidate, required checks and receipt/pull scope. The panel compares queue identities across pages and reports drift as partial. Windows process lifetime rejects stale/reused PIDs; it does not prove shared ownership or lease expiry. Preserve uncertain outcomes rather than retrying writes blindly.
 - **Limits:** Modern inspection supports public/private HTTPS and absolute local remotes. Private reads use the selected repository's saved Git credential helper noninteractively; credentials stay in scoped child-process memory and HTTP redirects are disabled. SSH transport, legacy migration and arbitrary native identity adapters remain unsupported. The real local-Codex disposable workspace-write correction and independent read-only review passed; this does not certify live game repair. Physical multi-machine/real lease soak and whole-game/player graphs remain unverified. Rendered and physical checks were not performed; current Commandments prohibit rendered checks. Publication installs nothing in a consumer.
 
-GitFlow 0.21.0 supports a single Unity launch for versioning and the required compiler gates when explicitly enabled. Interruption recovery retains the exact candidate under fresh ownership. [Exact release evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/22fbfdfe270f6a6ac36a6885662071cc74b1034d/Documentation~/AIUsabilityValidation.json).
+GitFlow 0.21.1 reconciles disjoint dependency edits to the Unity manifest and lock during checkout sync. Unity package files remain local and synchronization can resume after a verified interrupted replacement. [Exact release evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/f703ad3f4b5819a582d703203e8270929f3a6d37/Documentation~/AIUsabilityValidation.json).
 
 ## GitFlow release history
+
+GitFlow 0.21.0 supports a single Unity launch for versioning and the required compiler gates when explicitly enabled. Interruption recovery retains the exact candidate under fresh ownership. [Exact release evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/22fbfdfe270f6a6ac36a6885662071cc74b1034d/Documentation~/AIUsabilityValidation.json).
 
 GitFlow 0.20.21 restores only the previous generated Unity bundle version before the verified local fast-forward. Authored settings and other overlaps remain guarded. [Exact release evidence](https://github.com/Geurtsy/com.geurts.gameforge.gitflow/blob/5d2e1b839114465a25a6313714d3f1fa0c71bd1c/Documentation~/AIUsabilityValidation.json).
 
